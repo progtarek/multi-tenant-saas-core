@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+.next/
+out/
+dist/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# env files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# os / editor
+.DS_Store
+*.log
+
+# session transcripts: kept locally, not committed (may contain sensitive context)
+docs/history/*.jsonl
