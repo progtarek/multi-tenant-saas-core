@@ -8,6 +8,13 @@ Reusable, domain-agnostic multi-tenant SaaS core. Built fresh per [`saas-roadmap
 - **Auth:** Better Auth (Phase 2) — organization + admin + twoFactor plugins
 - **DB/ORM:** Neon (Postgres) + Drizzle (Phase 2)
 
+## Live deployments
+
+- **web** → https://sword-web.vercel.app
+- **admin** → https://sword-admin-seven.vercel.app
+
+Each app is its own Vercel project with Root Directory set to the app; deploys build from the monorepo root (pnpm workspace + turbo).
+
 ## Layout
 
 ```

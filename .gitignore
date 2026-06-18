@@ -20,5 +20,8 @@ next-env.d.ts
 .DS_Store
 *.log
 
+# vercel CLI link/cache (local only)
+.vercel
+
 # session transcripts: kept locally, not committed (may contain sensitive context)
 docs/history/*.jsonl

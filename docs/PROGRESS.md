@@ -18,6 +18,13 @@ Deviations / notes (see `decisions/0001`):
 - Tailwind v4 (CSS-first) → shared theme in `packages/ui`, not a JS preset in `packages/config`.
 - Shared env composition is minimal (defaults only); DB/auth env arrives in Phase 2.
 
+Shipped (2026-06-19):
+- GitHub: https://github.com/progtarek/sword (private, `main`).
+- Vercel (each app = its own project, Root Directory = the app, deployed from monorepo root):
+  - web → https://sword-web.vercel.app
+  - admin → https://sword-admin-seven.vercel.app (the `sword-admin` auto-alias was globally taken, so Vercel assigned `-seven`).
+- Both verified live: `GET /` → 200, `GET /api/health` → `{"status":"ok",...}`.
+
 ## Phase 2 — DB + Better Auth core (incl. configurable 2FA) ⬜ ← NEXT
 ## Phase 3 — i18n/RTL foundation + app shell ⬜
 ## Phase 4 — Email foundation (React Email + Resend) ⬜
