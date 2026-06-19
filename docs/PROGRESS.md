@@ -87,9 +87,16 @@ Delivered:
 - Migration `0002`: FORCE RLS + org-scoped policies on `audit_log` (append-only: SELECT+INSERT) and `organization_settings` (SELECT+INSERT+UPDATE).
 - Isolation test extended with RLS backstop assertions; prod `DATABASE_URL` switched to `app_user` + redeployed.
 
-## Phase 7 — Member management UI ⬜ ← NEXT
-## Phase 7 — Member management UI ⬜
-## Phase 8 — Super Admin app ⬜
+## Phase 7 — Member management UI ✅
+Completed 2026-06-19. Verified: typecheck 6/6, lint 3/3, test 3/3 (RLS 4/4), build 2/2; runtime — owner sees mgmt UI, invite creates a pending invitation, all pages gate on permissions; live on Vercel.
+
+Delivered (`apps/web (app)`):
+- **Members** (`/members`): team list, change role, remove, invite by email+role, pending invitations + cancel.
+- **Roles** (`/roles`): built-in + custom roles; create a custom role via a permission matrix (Dynamic Access Control) + delete.
+- **Security** (`/settings/security`): per-org 2FA enforcement toggle (off/optional/required/inherit) → `organization_settings` via the DAL.
+- Server actions (`lib/org-admin-actions.ts`) — permission-enforced (org plugin + `hasPermission`), audit-recorded via the DAL. (app) nav + bilingual en/ar + loading/error states.
+
+## Phase 8 — Super Admin app (`apps/admin`) ⬜ ← NEXT
 ## Phase 9 — Blog (MDX) + marketing + RTL polish ⬜
 ## Phase 10 — Payments seam (flat/tiered per-org) ⬜
 ## Phase 11 — Billing implementation (deferred) ⬜
