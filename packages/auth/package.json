@@ -9,6 +9,7 @@
     "./policy": "./src/policy.ts"
   },
   "scripts": {
+    "seed:admin": "tsx scripts/seed-admin.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@sword/config": "workspace:*",
     "@types/react": "^19.2.15",
+    "tsx": "^4.19.2",
     "typescript": "^5.9.3"
   }
 }

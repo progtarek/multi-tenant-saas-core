@@ -27,18 +27,29 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     async sendVerificationEmail({ user, url }) {
       // Locale defaults to 'en'; per-user locale binds when stored (later enhancement).
-      await sendVerificationEmail({ to: user.email, url });
+      // A delivery failure must never break sign-up.
+      try {
+        const { error } = await sendVerificationEmail({ to: user.email, url });
+        if (error) console.warn('[email] verification send failed:', error);
+      } catch (err) {
+        console.warn('[email] verification send threw:', err);
+      }
     },
   },
   plugins: [
     organization({
       async sendInvitationEmail(data) {
-        await sendInvitationEmail({
-          to: data.email,
-          url: `${appUrl}/en/accept-invitation/${data.id}`,
-          orgName: data.organization.name,
-          inviter: data.inviter.user.name,
-        });
+        try {
+          const { error } = await sendInvitationEmail({
+            to: data.email,
+            url: `${appUrl}/en/accept-invitation/${data.id}`,
+            orgName: data.organization.name,
+            inviter: data.inviter.user.name,
+          });
+          if (error) console.warn('[email] invitation send failed:', error);
+        } catch (err) {
+          console.warn('[email] invitation send threw:', err);
+        }
       },
     }),
     admin(),
