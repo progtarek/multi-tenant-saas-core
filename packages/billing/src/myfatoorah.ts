@@ -128,13 +128,19 @@ export class MyFatoorahProvider implements PaymentProvider {
           ErrorUrl: input.cancelUrl,
         }),
       });
-      const json = (await res.json()) as SendPaymentResponse;
+      let json: SendPaymentResponse;
+      try {
+        json = (await res.json()) as SendPaymentResponse;
+      } catch {
+        // Non-JSON body (bad credentials, gateway 5xx/HTML error page, etc.).
+        return { error: `Payment gateway is unavailable (${res.status}). Please try again later.` };
+      }
       if (!res.ok || !json.IsSuccess || !json.Data?.InvoiceURL) {
-        return { error: json.Message || `MyFatoorah error (${res.status})` };
+        return { error: json.Message || `Could not start checkout (${res.status})` };
       }
       return { url: json.Data.InvoiceURL };
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : 'Checkout failed' };
+    } catch {
+      return { error: 'Could not reach the payment gateway. Please try again.' };
     }
   }
 
