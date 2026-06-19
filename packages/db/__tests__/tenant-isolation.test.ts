@@ -9,45 +9,75 @@ if (!HAS_DB) {
   );
 }
 
-// Guards the #1 stated risk: a DAL bypass that leaks across organizations.
-describe.skipIf(!HAS_DB)('cross-tenant isolation (data-access layer)', () => {
+// Guards the #1 stated risk: a DAL bypass that leaks across organizations,
+// plus the RLS backstop once migration 0002 is applied.
+describe.skipIf(!HAS_DB)('cross-tenant isolation (DAL + RLS)', () => {
   const suffix = Date.now().toString(36);
   const orgX = `iso-x-${suffix}`;
   const orgY = `iso-y-${suffix}`;
   let auditXId = '';
   let auditYId = '';
+  let rlsForced = false;
 
   beforeAll(async () => {
+    const rls = await pool.query(
+      "select relforcerowsecurity from pg_class where relname = 'audit_log'",
+    );
+    rlsForced = rls.rows[0]?.relforcerowsecurity === true;
     await pool.query(
       'insert into organization (id, name, slug, created_at) values ($1,$1,$1, now()), ($2,$2,$2, now())',
       [orgX, orgY],
     );
-    const x = await tenant({ organizationId: orgX, userId: null }).recordAudit({
+    auditXId = (await tenant({ organizationId: orgX, userId: null }).recordAudit({
       action: 'seed',
       resourceType: 'test',
-    });
-    const y = await tenant({ organizationId: orgY, userId: null }).recordAudit({
+    })).id;
+    auditYId = (await tenant({ organizationId: orgY, userId: null }).recordAudit({
       action: 'seed',
       resourceType: 'test',
-    });
-    auditXId = x.id;
-    auditYId = y.id;
+    })).id;
   });
 
   afterAll(async () => {
-    await pool.query('delete from organization where id in ($1,$2)', [orgX, orgY]);
+    await pool.query('delete from organization where id in ($1,$2)', [orgX, orgY]); // cascade cleans audit
     await pool.end();
   });
 
+  // --- App-layer (DAL) scoping — the primary control ---
   it('a caller scoped to org X cannot read org Y rows via a crafted id', async () => {
     const asX = tenant({ organizationId: orgX, userId: null });
-    await expect(asX.getAuditById(auditXId)).resolves.not.toBeNull(); // own row visible
-    await expect(asX.getAuditById(auditYId)).resolves.toBeNull(); // cross-tenant row hidden
+    await expect(asX.getAuditById(auditXId)).resolves.not.toBeNull();
+    await expect(asX.getAuditById(auditYId)).resolves.toBeNull();
   });
 
   it('listAudit returns only the active org rows', async () => {
     const rows = await tenant({ organizationId: orgX, userId: null }).listAudit();
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => r.organizationId === orgX)).toBe(true);
+  });
+
+  // --- DB-layer (RLS) backstop — active only once FORCE RLS is applied (migration 0002) ---
+  it('RLS: a raw query without the org GUC returns 0 rows', async () => {
+    if (!rlsForced) return;
+    const r = await pool.query('select id from audit_log where id = $1', [auditXId]);
+    expect(r.rows.length).toBe(0);
+  });
+
+  it('RLS: append-only — UPDATE affects 0 rows even with the GUC set', async () => {
+    if (!rlsForced) return;
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      await client.query("select set_config('app.current_org_id', $1, true)", [orgX]);
+      const visible = await client.query('select id from audit_log where id = $1', [auditXId]);
+      expect(visible.rows.length).toBe(1); // visible with the correct GUC
+      const updated = await client.query("update audit_log set action = 'tampered' where id = $1", [
+        auditXId,
+      ]);
+      expect(updated.rowCount).toBe(0); // no UPDATE policy ⇒ append-only
+      await client.query('commit');
+    } finally {
+      client.release();
+    }
   });
 });
