@@ -1,10 +1,18 @@
 import { getActiveOrganizationId, hasPermission } from '@sword/auth';
-import { PLAN_TIERS, PLANS, formatKwd } from '@sword/billing';
+import { PLAN_TIERS, PLANS, formatKwd, getPaymentProvider } from '@sword/billing';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { CancelSubscriptionForm } from '@/components/cancel-subscription-form';
+import { UpgradeForm } from '@/components/upgrade-form';
 import { getOrgPlan, seatUsage } from '@/lib/billing';
 
-export default async function BillingPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function BillingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('billing');
@@ -20,6 +28,9 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
   const used = await seatUsage(h, orgId);
   const lang = locale === 'ar' ? 'ar' : 'en';
   const cap = plan.memberCap === null ? t('unlimited') : String(plan.memberCap);
+  const billingLive = getPaymentProvider().name !== 'stub';
+  const checkout = (await searchParams).checkout;
+  const canCancel = billingLive && plan.priceFils > 0 && status === 'active';
 
   return (
     <div className="space-y-8">
@@ -27,6 +38,17 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
         <h1 className="text-xl font-semibold">{t('title')}</h1>
         <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
       </div>
+
+      {checkout === 'success' && (
+        <p className="rounded-md border border-green-600/40 bg-green-600/10 px-3 py-2 text-sm">
+          {t('checkoutSuccess')}
+        </p>
+      )}
+      {checkout === 'cancel' && (
+        <p className="text-muted-foreground rounded-md border px-3 py-2 text-sm">
+          {t('checkoutCanceled')}
+        </p>
+      )}
 
       <section className="rounded-lg border p-4">
         <div className="flex items-center justify-between gap-4">
@@ -52,6 +74,7 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
             <dd>{t('seatsUsed', { used, cap })}</dd>
           </div>
         </dl>
+        {canCancel && <CancelSubscriptionForm label={t('cancelPlan')} done={t('cancelDone')} />}
       </section>
 
       <section className="space-y-3">
@@ -77,7 +100,9 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
                 </p>
                 {isCurrent ? (
                   <p className="mt-3 text-xs font-medium">{t('yourPlan')}</p>
-                ) : (
+                ) : billingLive && p.priceFils > 0 ? (
+                  <UpgradeForm tier={tk} locale={locale} label={t('choosePlan')} />
+                ) : !billingLive ? (
                   <button
                     type="button"
                     disabled
@@ -86,12 +111,14 @@ export default async function BillingPage({ params }: { params: Promise<{ locale
                   >
                     {t('comingSoon')}
                   </button>
-                )}
+                ) : null}
               </div>
             );
           })}
         </div>
-        <p className="text-muted-foreground text-xs">{t('checkoutNote')}</p>
+        <p className="text-muted-foreground text-xs">
+          {billingLive ? t('poweredBy') : t('checkoutNote')}
+        </p>
       </section>
     </div>
   );

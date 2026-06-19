@@ -22,6 +22,16 @@ export function planForTier(tier: string): Plan {
 }
 
 /**
+ * The tier an org is actually *entitled* to, given its subscription status.
+ * A canceled subscription loses paid entitlements (falls back to free); `past_due`
+ * keeps them during the grace window. This is the metering tie-in to billing state.
+ */
+export function entitledTier(tier: string, status: string): PlanTier {
+  if (status === 'canceled') return 'free';
+  return planForTier(tier).tier;
+}
+
+/**
  * Tier-limit seam: can an org on `tier` add another member given `currentMembers`?
  * The single place to gate seats; called at invite time (Phase 7).
  */

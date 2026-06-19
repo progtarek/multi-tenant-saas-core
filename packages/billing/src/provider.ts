@@ -1,3 +1,4 @@
+import { MyFatoorahProvider, myFatoorahConfigFromEnv } from './myfatoorah';
 import type { PlanTier } from './plans';
 
 export interface CreateCheckoutInput {
@@ -43,7 +44,11 @@ export const stubPaymentProvider: PaymentProvider = {
   },
 };
 
-/** Resolve the active provider. Phase 11 swaps the stub for MyFatoorah behind env. */
+/**
+ * Resolve the active provider: MyFatoorah when fully configured via env, else the
+ * inert stub. A single switch — nothing upstream knows which provider is live.
+ */
 export function getPaymentProvider(): PaymentProvider {
-  return stubPaymentProvider;
+  const config = myFatoorahConfigFromEnv();
+  return config ? new MyFatoorahProvider(config) : stubPaymentProvider;
 }

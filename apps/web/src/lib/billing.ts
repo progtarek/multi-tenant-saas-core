@@ -1,18 +1,22 @@
 import { auth } from '@sword/auth';
-import { canAddMember, planForTier, type Plan, type PlanTier } from '@sword/billing';
+import { canAddMember, entitledTier, planForTier, type Plan, type PlanTier } from '@sword/billing';
 import { tenant } from '@sword/db';
 
 export interface OrgPlan {
+  /** Nominal tier on record (for display). */
   tier: PlanTier;
   plan: Plan;
   status: string;
+  /** Tier actually entitled given `status` (canceled ⇒ free). Drives limits. */
+  entitled: PlanTier;
 }
 
 /** Resolve an org's current plan. A missing subscription row ⇒ implicitly free. */
 export async function getOrgPlan(orgId: string, userId: string | null): Promise<OrgPlan> {
   const sub = await tenant({ organizationId: orgId, userId }).getSubscription();
   const tier = (sub?.tier ?? 'free') as PlanTier;
-  return { tier, plan: planForTier(tier), status: sub?.status ?? 'active' };
+  const status = sub?.status ?? 'active';
+  return { tier, plan: planForTier(tier), status, entitled: entitledTier(tier, status) };
 }
 
 function memberCount(res: unknown): number {
@@ -57,21 +61,22 @@ export async function seatUsage(headers: Headers, orgId: string): Promise<number
 }
 
 /**
- * Tier-limit seam (Phase 10): the single place seats are gated. Throws a
- * user-facing error when an org is at its plan's member cap. Called at invite time.
- * Unlimited tiers short-circuit before any counting.
+ * Tier-limit seam: the single place seats are gated. Throws a user-facing error
+ * when an org is at its *entitled* plan's member cap (a canceled subscription is
+ * metered at free-tier limits). Called at invite time. Unlimited tiers short-circuit.
  */
 export async function assertSeatAvailable(
   headers: Headers,
   orgId: string,
   userId: string | null,
 ): Promise<void> {
-  const { tier, plan } = await getOrgPlan(orgId, userId);
+  const { entitled } = await getOrgPlan(orgId, userId);
+  const plan = planForTier(entitled);
   if (plan.memberCap === null) return;
   const used = await seatUsage(headers, orgId);
-  if (!canAddMember(tier, used)) {
+  if (!canAddMember(entitled, used)) {
     throw new Error(
-      `Your ${tier} plan allows up to ${plan.memberCap} members. Upgrade your plan to add more.`,
+      `Your ${entitled} plan allows up to ${plan.memberCap} members. Upgrade your plan to add more.`,
     );
   }
 }

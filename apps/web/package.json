@@ -16,6 +16,7 @@
     "@sword/billing": "workspace:*",
     "@sword/config": "workspace:*",
     "@sword/db": "workspace:*",
+    "@sword/email": "workspace:*",
     "@sword/i18n": "workspace:*",
     "@sword/ui": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.11",

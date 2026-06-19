@@ -128,4 +128,14 @@ Delivered:
 - **Tier-limit seam wired**: `lib/billing.ts` `assertSeatAvailable` (members + pending invites vs cap, fails open) called in `inviteMemberAction`.
 - **Billing settings page** `/[locale]/settings/billing` (current plan + seat usage + tiers in KWD; checkout disabled — stub); nav link; `billing` i18n namespace (en/ar).
 
-## Phase 11 — Billing implementation (deferred) ⬜ ← NEXT
+## Phase 11 — Billing implementation (MyFatoorah) ✅
+Completed 2026-06-19. The roadmap's final phase. Implemented behind env-gating: with no `MYFATOORAH_*` keys the provider stays the inert stub (production ships that way until credentials are added); set all three keys to go live. Verified: typecheck 7/7, lint 3/3, test 15 billing (9 MyFatoorah + 6 money/tier) + 4 db isolation, build 2/2; **end-to-end webhook integration smoke** (real provider via test env) — signed SUCCESS → `applied:true` (subscription tier=team/active), replay → `applied:false` (idempotent, 1 ledger row), bad signature → 400, CANCELED → status canceled with tier kept.
+
+Delivered:
+- **MyFatoorah behind `PaymentProvider`** (`packages/billing/src/myfatoorah.ts`): `createCheckout` (SendPayment; fils→KWD `InvoiceValue`), `handleWebhook` (HMAC-SHA256 signature verify over raw body + parse + status→event map), `cancelSubscription`; `getPaymentProvider()` returns it only when `MYFATOORAH_API_KEY`/`BASE_URL`/`WEBHOOK_SECRET` all set, else the stub.
+- **Idempotent webhooks**: `POST /api/webhooks/myfatoorah` (node runtime, signature-gated — no Better Auth CSRF). `billing_event` table (provider event id = PK, org-scoped append-only RLS, migration `0005`) + DAL `applyBillingEvent` — insert-on-conflict-do-nothing + subscription upsert in one tx (re-delivery ⇒ no-op).
+- **Tier-limit metering tied to billing status**: `entitledTier` (canceled ⇒ free) drives `assertSeatAvailable`; `getOrgPlan` exposes nominal + entitled tier.
+- **Receipts email**: bilingual `BillingReceipt` (React Email) + `sendReceiptEmail`, sent best-effort on a successful payment (owner looked up via DAL `getBillingContact`).
+- **UI**: billing page wires live `UpgradeForm` (checkout redirect) + `CancelSubscriptionForm` + `?checkout=success|cancel` banner when the provider is live; falls back to the stub "coming soon" otherwise. New `billing` i18n keys (en/ar). Env documented in `.env.example`; optional `MYFATOORAH_*` in the shared T3 schema.
+
+**Roadmap complete — all 11 phases ✅.** Deferred by the roadmap itself (not blockers): passkeys, full Playwright suite, proration on mid-cycle tier change. Going live needs MyFatoorah merchant credentials + the webhook URL registered in the MyFatoorah dashboard.

@@ -93,6 +93,9 @@ importers:
       '@sword/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@sword/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       '@sword/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -185,6 +188,9 @@ importers:
       '@sword/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^22
+        version: 22.19.21
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

@@ -23,3 +23,18 @@ export const subscription = pgTable('subscription', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
+
+/**
+ * Processed billing webhook events — the idempotency ledger. `id` is the provider's
+ * own event/invoice key, so re-delivered webhooks collide on the primary key and are
+ * skipped (insert-on-conflict-do-nothing inside the same tx that mutates the
+ * subscription). Org-scoped + RLS'd.
+ */
+export const billingEvent = pgTable('billing_event', {
+  id: text('id').primaryKey(),
+  organizationId: text('organization_id')
+    .notNull()
+    .references(() => organization.id, { onDelete: 'cascade' }),
+  type: text('type').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});

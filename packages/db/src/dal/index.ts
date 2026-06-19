@@ -1,7 +1,8 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../client';
+import { member, organization, user } from '../schema/auth';
 import { auditLog, organizationSettings } from '../schema/app';
-import { subscription } from '../schema/billing';
+import { billingEvent, subscription } from '../schema/billing';
 
 export interface TenantContext {
   organizationId: string;
@@ -142,6 +143,72 @@ export function tenant(ctx: TenantContext) {
             },
           });
       });
+    },
+
+    /**
+     * Apply a billing webhook event idempotently. The event id is inserted into
+     * `billing_event` with ON CONFLICT DO NOTHING inside the same transaction that
+     * upserts the subscription — a re-delivered webhook inserts nothing and returns
+     * `{ applied: false }` without touching the subscription. When `tier` is omitted
+     * (e.g. payment failed / canceled) only the status is updated; the tier is kept.
+     */
+    async applyBillingEvent(input: {
+      eventId: string;
+      type: string;
+      status: string;
+      tier?: string;
+      provider?: string;
+      providerSubscriptionId?: string | null;
+      currentPeriodEnd?: Date | null;
+    }): Promise<{ applied: boolean }> {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.current_org_id', ${orgId}, true)`);
+        const inserted = await tx
+          .insert(billingEvent)
+          .values({ id: input.eventId, organizationId: orgId, type: input.type })
+          .onConflictDoNothing({ target: billingEvent.id })
+          .returning({ id: billingEvent.id });
+        if (inserted.length === 0) return { applied: false };
+
+        const common = {
+          status: input.status,
+          provider: input.provider ?? null,
+          providerSubscriptionId: input.providerSubscriptionId ?? null,
+          currentPeriodEnd: input.currentPeriodEnd ?? null,
+          updatedAt: new Date(),
+        };
+        if (input.tier) {
+          await tx
+            .insert(subscription)
+            .values({ organizationId: orgId, tier: input.tier, ...common })
+            .onConflictDoUpdate({
+              target: subscription.organizationId,
+              set: { tier: input.tier, ...common },
+            });
+        } else {
+          // Status-only change: keep the existing tier (default free if no row yet).
+          await tx
+            .insert(subscription)
+            .values({ organizationId: orgId, tier: 'free', ...common })
+            .onConflictDoUpdate({ target: subscription.organizationId, set: common });
+        }
+        return { applied: true };
+      });
+    },
+
+    /** Org name + owner contact, for billing receipts. Auth tables (no RLS) → plain join. */
+    async getBillingContact() {
+      const rows = await db
+        .select({ orgName: organization.name, ownerEmail: user.email, ownerName: user.name })
+        .from(organization)
+        .leftJoin(
+          member,
+          and(eq(member.organizationId, organization.id), eq(member.role, 'owner')),
+        )
+        .leftJoin(user, eq(user.id, member.userId))
+        .where(eq(organization.id, orgId))
+        .limit(1);
+      return rows[0] ?? null;
     },
   };
 }
