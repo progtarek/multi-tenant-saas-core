@@ -47,6 +47,8 @@ export const auth = betterAuth({
     organization({
       ac,
       roles,
+      // The user who creates an organization is its owner (explicit, not relying on the default).
+      creatorRole: 'owner',
       dynamicAccessControl: { enabled: true },
       async sendInvitationEmail(data) {
         try {
