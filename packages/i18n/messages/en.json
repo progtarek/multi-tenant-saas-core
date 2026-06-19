@@ -79,7 +79,8 @@
   },
   "blog": {
     "title": "Blog",
-    "empty": "No posts yet."
+    "empty": "No posts yet.",
+    "allPosts": "All posts"
   },
   "pricing": {
     "title": "Pricing",

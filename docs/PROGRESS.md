@@ -107,13 +107,17 @@ Delivered:
 
 Deferred (thin, per roadmap): impersonation UI (admin-plugin primitive available), onboarding approval-queue UI, billing/seat oversight (stub until billing). Admin app is English-only (internal tool).
 
-## Phase 9 — Blog (MDX) + marketing + RTL polish ✅
-Completed 2026-06-19. Verified: typecheck/lint/test/build green; runtime — blog renders en + ar (RTL), MDX body both langs, pricing (KWD tiers), sitemap lists localized URLs; live.
+## Phase 9 — Blog (DB-backed) + marketing + RTL polish ✅
+Completed 2026-06-19. Verified: typecheck/lint/test/build green; runtime — blog renders en + ar (RTL), pricing (KWD tiers), sitemap lists localized URLs; live.
 
-Delivered (`apps/web`):
-- Bilingual **MDX blog** (`next-mdx-remote`): `/[locale]/blog` index + `/[locale]/blog/[slug]` posts (SSG), `content/blog/{en,ar}/*.mdx`, en fallback; `lib/blog.ts` (gray-matter).
+**Rebuilt 2026-06-19** from file-based MDX to a full DB-backed, admin-authored blog (replaces `next-mdx-remote`/`content/blog/*`). Verified end-to-end: created a bilingual post via the admin Tiptap editor → published → appeared on the public web grid (ISR) → detail page rendered body + SEO + RTL AR translation with localized slug/date.
+
+Delivered:
+- **DB-backed blog** (Neon + Drizzle, migration `0006`): `blog_post` + `blog_post_translation` (per-locale title/slug/excerpt/bodyHtml/meta; platform-global, no RLS). `packages/db/src/blog.ts` (`blogDb`) — public read (`listPublishedPosts`/`getPublishedPost`/`allPublishedSlugs`) + admin CRUD.
+- **Public blog** (`apps/web`): `/[locale]/blog` responsive grid + `/[locale]/blog/[slug]` detail (ISR `revalidate=60`, `generateStaticParams`, sanitized HTML via `prose`), language switcher, **SEO** — canonical, hreflang (en/ar/x-default), JSON-LD Article, OpenGraph/Twitter; `sitemap.ts` async (published only).
+- **Admin authoring** (`apps/admin`): `/blog` list + `/blog/new` + `/blog/[id]` edit, EN/العربية tab form with **Tiptap** rich-text editor (B/I/H2/H3/lists/quote/code/link/image, RTL-aware), auto-slug, cover URL, status, SEO meta; server actions sanitize HTML (`sanitize-html`) and gate on a Better Auth admin `blog` permission (`packages/auth/src/admin-permissions.ts`, `hasBlogPermission`).
 - **Pricing/marketing**: `/[locale]/pricing` (flat per-org tiers in KWD), home links.
-- **SEO**: `sitemap.ts` (locale-aware + blog) + `robots.ts` (app routes disallowed).
+- **SEO**: `robots.ts` (app routes disallowed).
 - **Full RTL audit**: no physical-direction classes in source (logical utilities throughout).
 
 ## Phase 10 — Payments seam (flat/tiered per-org) ✅

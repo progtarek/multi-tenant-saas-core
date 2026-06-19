@@ -24,3 +24,21 @@ export async function hasPermission(
     return false;
   }
 }
+
+export type BlogAction = 'create' | 'update' | 'delete' | 'publish';
+
+/**
+ * Admin-plugin `blog` permission check for the caller's session (platform admins).
+ * Gates the admin blog routes + authoring actions.
+ */
+export async function hasBlogPermission(headers: Headers, action: BlogAction): Promise<boolean> {
+  try {
+    const res = await auth.api.userHasPermission({
+      headers,
+      body: { permissions: { blog: [action] } },
+    });
+    return Boolean((res as { success?: boolean } | null)?.success);
+  } catch {
+    return false;
+  }
+}

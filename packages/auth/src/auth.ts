@@ -3,6 +3,7 @@ import { sendInvitationEmail, sendVerificationEmail } from '@sword/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, organization, twoFactor } from 'better-auth/plugins';
+import { adminAccess, adminRoles } from './admin-permissions';
 import { ac, roles } from './permissions';
 
 const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
@@ -78,7 +79,7 @@ export const auth = betterAuth({
         }
       },
     }),
-    admin(),
+    admin({ ac: adminAccess, roles: adminRoles }),
     twoFactor(),
   ],
 });

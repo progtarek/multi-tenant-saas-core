@@ -1,31 +1,49 @@
+import { blogDb } from '@sword/db';
 import { Link } from '@sword/i18n';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { listPosts } from '@/lib/blog';
+
+export const revalidate = 60;
 
 export default async function BlogIndex({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('blog');
-  const localized = listPosts(locale);
-  const posts = localized.length > 0 ? localized : listPosts('en');
+  const posts = await blogDb.listPublishedPosts(locale);
+  const dateFmt = new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium' });
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+    <main className="mx-auto max-w-5xl p-8">
+      <h1 className="mb-8 text-3xl font-bold tracking-tight">{t('title')}</h1>
       {posts.length === 0 ? (
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul className="space-y-5">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((p) => (
-            <li key={p.slug} className="space-y-1">
-              <Link href={`/blog/${p.slug}`} className="text-lg font-medium hover:underline">
-                {p.title}
-              </Link>
-              {p.date ? <div className="text-muted-foreground text-xs">{p.date}</div> : null}
-              <p className="text-muted-foreground text-sm">{p.excerpt}</p>
-            </li>
+            <Link
+              key={p.slug}
+              href={`/blog/${p.slug}`}
+              className="group bg-card hover:border-foreground/30 flex flex-col overflow-hidden rounded-xl border transition-colors"
+            >
+              <div className="bg-muted aspect-video overflow-hidden">
+                {p.coverImageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={p.coverImageUrl}
+                    alt=""
+                    className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                  />
+                ) : null}
+              </div>
+              <div className="flex flex-1 flex-col gap-2 p-4">
+                {p.publishedAt ? (
+                  <time className="text-muted-foreground text-xs">{dateFmt.format(p.publishedAt)}</time>
+                ) : null}
+                <h2 className="font-semibold leading-snug group-hover:underline">{p.title}</h2>
+                <p className="text-muted-foreground line-clamp-3 text-sm">{p.excerpt}</p>
+              </div>
+            </Link>
           ))}
-        </ul>
+        </div>
       )}
     </main>
   );

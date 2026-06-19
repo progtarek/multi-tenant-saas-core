@@ -43,6 +43,13 @@
       "when": 1781841861783,
       "tag": "0005_adorable_stature",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1781895900294,
+      "tag": "0006_bored_kabuki",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '../../../../packages/ui/src/theme.css';
+@plugin '@tailwindcss/typography';
 
 /* Scan shared UI package source so its utility classes are generated. */
 @source '../../../../packages/ui/src/**/*.{ts,tsx}';
