@@ -20,13 +20,19 @@ export default function SignUpPage() {
     event.preventDefault();
     setError(null);
     setLoading(true);
-    const { error: signUpError } = await authClient.signUp.email({ name, email, password });
-    setLoading(false);
-    if (signUpError) {
-      setError(signUpError.message ?? t('genericError'));
-      return;
+    try {
+      const { error: signUpError } = await authClient.signUp.email({ name, email, password });
+      if (signUpError) {
+        setError(signUpError.message ?? t('genericError'));
+        return;
+      }
+      router.push('/dashboard');
+      router.refresh();
+    } catch {
+      setError(t('genericError'));
+    } finally {
+      setLoading(false);
     }
-    router.push('/');
   }
 
   return (

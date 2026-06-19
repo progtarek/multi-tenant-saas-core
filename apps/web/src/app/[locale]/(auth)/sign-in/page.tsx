@@ -19,13 +19,19 @@ export default function SignInPage() {
     event.preventDefault();
     setError(null);
     setLoading(true);
-    const { error: signInError } = await authClient.signIn.email({ email, password });
-    setLoading(false);
-    if (signInError) {
-      setError(signInError.message ?? t('genericError'));
-      return;
+    try {
+      const { error: signInError } = await authClient.signIn.email({ email, password });
+      if (signInError) {
+        setError(signInError.message ?? t('genericError'));
+        return;
+      }
+      router.push('/dashboard');
+      router.refresh();
+    } catch {
+      setError(t('genericError'));
+    } finally {
+      setLoading(false);
     }
-    router.push('/');
   }
 
   return (
