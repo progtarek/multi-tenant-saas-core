@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AdminSignOut } from '@/components/admin-sign-out';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -28,6 +29,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <header className="flex items-center justify-between border-b px-6 py-3">
         <span className="font-semibold">Sword Admin</span>
         <div className="flex items-center gap-3 text-sm">
+          <ThemeToggle />
           <span className="text-muted-foreground">{session.user.email}</span>
           <AdminSignOut />
         </div>

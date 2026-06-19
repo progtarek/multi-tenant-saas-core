@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { SidebarNav } from '@/components/sidebar-nav';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { SignOutButton } from '@/components/sign-out-button';
 import { WorkspaceMenu } from '@/components/workspace-menu';
 
@@ -68,7 +69,8 @@ export default async function AppLayout({
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-end border-b px-6">
+        <header className="flex h-14 shrink-0 items-center justify-end gap-3 border-b px-6">
+          <ThemeToggle />
           <LocaleSwitcher />
         </header>
         <main className="flex-1 p-6">

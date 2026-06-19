@@ -152,5 +152,11 @@
     "invalidTitle": "Invitation unavailable",
     "invalid": "This invitation is invalid, expired, or was sent to a different email. You're signed in as {email}.",
     "goDashboard": "Go to dashboard"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

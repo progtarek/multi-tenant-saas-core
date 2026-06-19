@@ -1,4 +1,5 @@
 import { getDirection, routing, type Locale } from '@sword/i18n';
+import { themeScript } from '@sword/ui';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -32,6 +33,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={getDirection(locale)} suppressHydrationWarning>
       <body>
+        {/* Applies the persisted theme before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>
