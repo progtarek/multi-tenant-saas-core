@@ -18,7 +18,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: monorepoRoot },
   // Internal packages are shipped as source and transpiled by the app.
-  transpilePackages: ['@sword/ui', '@sword/config', '@sword/auth', '@sword/db', '@sword/i18n'],
+  transpilePackages: [
+    '@sword/ui',
+    '@sword/config',
+    '@sword/auth',
+    '@sword/db',
+    '@sword/i18n',
+    '@sword/email',
+  ],
 };
 
 export default withNextIntl(nextConfig);

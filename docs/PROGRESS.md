@@ -51,8 +51,19 @@ Delivered:
 Notes:
 - Scope = `apps/web` (admin gets i18n in Phase 8). Remaining auth screens (verify, forgot-password, 2FA enroll/challenge) land with their phases (Phase 4 email, Phase 5 2FA). Full RTL component audit is Phase 9.
 
-## Phase 4 — Email foundation (React Email + Resend) ⬜ ← NEXT
-## Phase 5 — Orgs, invitations, RBAC + DAL (+ audit, onboarding, automated isolation test) ⬜ ⭐ earliest demo
+## Phase 4 — Email foundation (React Email + Resend) ✅
+Completed 2026-06-19. Verified: typecheck 6/6, lint 3/3, test 2/2, build 2/2; bilingual render (en `dir=ltr`, ar `dir=rtl` Arabic); live Resend send (en + ar) returned message ids.
+
+Delivered:
+- `packages/email` — `EmailSender` interface + Resend impl (lazy init; swap the module to change provider). Bilingual (en/ar, RTL-correct) React Email templates: verification + invitation. `sendVerificationEmail` / `sendInvitationEmail`. `email:test` dev script.
+- Wired into Better Auth: `emailVerification.sendOnSignUp` → verification email; `organization.sendInvitationEmail` → invitation email. `requireEmailVerification` env-configurable (`EMAIL_VERIFICATION_REQUIRED`, default false).
+- Env: `RESEND_API_KEY`, `EMAIL_FROM`, `TEST_EMAIL_TO` (gitignored `.env` + `.env.example`).
+
+Notes:
+- Dev sends from Resend's `onboarding@resend.dev` (test sender → only delivers to the account owner's email). **Verify a sending domain (DNS) in Resend for production** and set a domain `EMAIL_FROM`.
+- Email locale defaults to `en` (per-user locale binds when stored — later). Accept-invitation page lands in Phase 5/7.
+
+## Phase 5 — Orgs, invitations, RBAC + DAL (+ audit, onboarding, automated isolation test) ⬜ ← NEXT ⭐ earliest demo
 ## Phase 6 — RLS hardening ⬜
 ## Phase 7 — Member management UI ⬜
 ## Phase 8 — Super Admin app ⬜

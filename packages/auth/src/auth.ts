@@ -1,13 +1,16 @@
 import { db } from '@sword/db';
+import { sendInvitationEmail, sendVerificationEmail } from '@sword/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, organization, twoFactor } from 'better-auth/plugins';
+
+const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 
 /**
  * Better Auth server instance (self-hosted, free).
  * Plugins: organization (orgs/members/invitations/roles), admin (platform
  * super-admin), twoFactor (TOTP). Custom per-org roles via Dynamic Access
- * Control land in Phase 5; email verification (Resend) in Phase 4.
+ * Control land in Phase 5. Email (verification + invitations) via @sword/email.
  */
 export const auth = betterAuth({
   appName: 'Sword',
@@ -16,9 +19,31 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg' }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    // Configurable: require a verified email before sign-in.
+    requireEmailVerification: process.env.EMAIL_VERIFICATION_REQUIRED === 'true',
   },
-  plugins: [organization(), admin(), twoFactor()],
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    async sendVerificationEmail({ user, url }) {
+      // Locale defaults to 'en'; per-user locale binds when stored (later enhancement).
+      await sendVerificationEmail({ to: user.email, url });
+    },
+  },
+  plugins: [
+    organization({
+      async sendInvitationEmail(data) {
+        await sendInvitationEmail({
+          to: data.email,
+          url: `${appUrl}/en/accept-invitation/${data.id}`,
+          orgName: data.organization.name,
+          inviter: data.inviter.user.name,
+        });
+      },
+    }),
+    admin(),
+    twoFactor(),
+  ],
 });
 
 export type Auth = typeof auth;
