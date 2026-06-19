@@ -8,6 +8,13 @@
       "when": 1781827405899,
       "tag": "0000_colossal_norrin_radd",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1781831024377,
+      "tag": "0001_abandoned_betty_ross",
+      "breakpoints": true
     }
   ]
 }

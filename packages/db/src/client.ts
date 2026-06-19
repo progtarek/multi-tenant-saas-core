@@ -2,18 +2,13 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema/index';
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error('DATABASE_URL is not set');
-}
-
 /**
- * Standard node-postgres pool over the POOLED endpoint.
- * Deliberately the vanilla `pg` driver (not Neon's serverless driver) so the
- * data layer is portable to any Postgres provider — swapping providers is an
- * env-var change, not a code change.
+ * Standard node-postgres pool over the POOLED endpoint. Vanilla `pg` (not Neon's
+ * serverless driver) keeps the data layer portable to any Postgres provider.
+ * Connects lazily, so importing this module never requires DATABASE_URL — a
+ * missing value only fails on the first query.
  */
-export const pool = new Pool({ connectionString });
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export const db = drizzle(pool, { schema });
 

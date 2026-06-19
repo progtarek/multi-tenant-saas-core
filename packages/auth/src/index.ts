@@ -1,4 +1,7 @@
 export { auth, getSession, type Auth, type Session } from './auth';
+export { getActiveOrganizationId, hasPermission } from './access';
+export { ac, roles, statement } from './permissions';
+export { onboardingMode, type OnboardingMode } from './onboarding';
 export {
   deploymentTwoFactorPolicy,
   resolveTwoFactorPolicy,

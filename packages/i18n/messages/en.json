@@ -23,5 +23,19 @@
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
     "genericError": "Something went wrong. Please try again."
+  },
+  "app": {
+    "dashboardTitle": "Dashboard",
+    "activeOrg": "Active organization: {name}",
+    "viewAudit": "View audit log",
+    "noOrgTitle": "Create your organization",
+    "noOrgSubtitle": "Set up an organization to get started.",
+    "orgNamePlaceholder": "Organization name",
+    "createOrg": "Create organization",
+    "requestSubmitted": "Request submitted — an admin will review it shortly.",
+    "auditTitle": "Audit log",
+    "auditEmpty": "No audit entries yet.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "You don't have permission to view this page."
   }
 }

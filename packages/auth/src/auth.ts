@@ -3,6 +3,7 @@ import { sendInvitationEmail, sendVerificationEmail } from '@sword/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, organization, twoFactor } from 'better-auth/plugins';
+import { ac, roles } from './permissions';
 
 const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 
@@ -16,6 +17,11 @@ export const auth = betterAuth({
   appName: 'Sword',
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    'http://localhost:3000',
+  ].filter((value): value is string => Boolean(value)),
   database: drizzleAdapter(db, { provider: 'pg' }),
   emailAndPassword: {
     enabled: true,
@@ -38,6 +44,9 @@ export const auth = betterAuth({
   },
   plugins: [
     organization({
+      ac,
+      roles,
+      dynamicAccessControl: { enabled: true },
       async sendInvitationEmail(data) {
         try {
           const { error } = await sendInvitationEmail({

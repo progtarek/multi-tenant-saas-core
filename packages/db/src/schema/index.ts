@@ -4,3 +4,4 @@
 // verification, organization, member, invitation, twoFactor). App-owned tables
 // are hand-authored alongside it and re-exported here.
 export * from './auth';
+export * from './app';

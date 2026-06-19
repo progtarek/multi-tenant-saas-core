@@ -63,8 +63,22 @@ Notes:
 - Dev sends from Resend's `onboarding@resend.dev` (test sender → only delivers to the account owner's email). **Verify a sending domain (DNS) in Resend for production** and set a domain `EMAIL_FROM`.
 - Email locale defaults to `en` (per-user locale binds when stored — later). Accept-invitation page lands in Phase 5/7.
 
-## Phase 5 — Orgs, invitations, RBAC + DAL (+ audit, onboarding, automated isolation test) ⬜ ← NEXT ⭐ earliest demo
-## Phase 6 — RLS hardening ⬜
+## Phase 5 — Orgs, RBAC + DAL (+ audit, onboarding, isolation test) ✅ ⭐ earliest demo reached
+Completed 2026-06-19. Verified: typecheck 6/6, lint 3/3, test 3/3 (incl. isolation 2/2), build 2/2; runtime — auth gate redirects, permission gate DENIES without `audit:read` and ALLOWS owner, org create + set-active.
+
+Delivered:
+- Access control (`packages/auth/permissions.ts`): statement = org defaults + `audit:read` + `settings:manage`; roles owner/admin/member; **Dynamic Access Control enabled** (runtime custom roles → `organization_role` table).
+- DAL (`packages/db/dal`): tenant context, org-scoped audit read/write + settings — the **sole raw-db importer** for these tables.
+- Tables (migrated to Neon): `audit_log` (append-only, org-scoped), `organization_settings` (per-org 2FA override), `org_creation_request` (onboarding approval).
+- `hasPermission` + `getActiveOrganizationId` helpers (server-side; IDOR-safe).
+- Pluggable onboarding (`ONBOARDING_MODE`: self-serve vs invite-only-approval) + create-org server action (records audit) / request flow.
+- UI (`apps/web (app)`): authed layout (org switcher + sign-out), dashboard + onboarding, **role-gated audit page**, localized en/ar.
+- **Automated cross-tenant isolation test** (`packages/db/__tests__`) — org X can't read org Y by crafted id; runs in the suite (skips only without DATABASE_URL).
+- `trustedOrigins` configured.
+
+Folds into later phases (per roadmap): full member-management + custom-role-management UI + per-org 2FA toggle → Phase 7; invitation/approval-queue UI + impersonation audit → Phase 8; DB grants/RLS for the append-only audit → Phase 6.
+
+## Phase 6 — RLS hardening (defense-in-depth) ⬜ ← NEXT
 ## Phase 7 — Member management UI ⬜
 ## Phase 8 — Super Admin app ⬜
 ## Phase 9 — Blog (MDX) + marketing + RTL polish ⬜

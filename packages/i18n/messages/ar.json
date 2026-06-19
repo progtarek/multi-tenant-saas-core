@@ -23,5 +23,19 @@
     "noAccount": "ليس لديك حساب؟",
     "haveAccount": "لديك حساب بالفعل؟",
     "genericError": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+  },
+  "app": {
+    "dashboardTitle": "لوحة التحكم",
+    "activeOrg": "المؤسسة النشطة: {name}",
+    "viewAudit": "عرض سجل التدقيق",
+    "noOrgTitle": "أنشئ مؤسستك",
+    "noOrgSubtitle": "أنشئ مؤسسة للبدء.",
+    "orgNamePlaceholder": "اسم المؤسسة",
+    "createOrg": "إنشاء مؤسسة",
+    "requestSubmitted": "تم إرسال الطلب — سيراجعه المسؤول قريبًا.",
+    "auditTitle": "سجل التدقيق",
+    "auditEmpty": "لا توجد إدخالات في السجل بعد.",
+    "forbiddenTitle": "تم رفض الوصول",
+    "forbiddenBody": "ليس لديك إذن لعرض هذه الصفحة."
   }
 }
