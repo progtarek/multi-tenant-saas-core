@@ -10,7 +10,13 @@ const BASE = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 const LOCALE_NAMES: Record<string, string> = { en: 'English', ar: 'العربية' };
 
 export async function generateStaticParams() {
-  return blogDb.allPublishedSlugs();
+  // Don't couple the build to DB availability — slugs render on-demand
+  // (dynamicParams defaults to true) and ISR fills the cache.
+  try {
+    return await blogDb.allPublishedSlugs();
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({

@@ -4,7 +4,26 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": [
+        "NODE_ENV",
+        "SKIP_ENV_VALIDATION",
+        "DATABASE_URL",
+        "DIRECT_DATABASE_URL",
+        "ADMIN_DATABASE_URL",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
+        "ADMIN_BETTER_AUTH_URL",
+        "NEXT_PUBLIC_APP_URL",
+        "RESEND_API_KEY",
+        "EMAIL_FROM",
+        "EMAIL_VERIFICATION_REQUIRED",
+        "ONBOARDING_MODE",
+        "TWO_FACTOR_ENFORCEMENT",
+        "MYFATOORAH_API_KEY",
+        "MYFATOORAH_BASE_URL",
+        "MYFATOORAH_WEBHOOK_SECRET"
+      ]
     },
     "lint": {},
     "typecheck": {},

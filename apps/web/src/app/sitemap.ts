@@ -18,13 +18,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
   }
-  // Published blog posts only (drafts are excluded by the query).
-  for (const { locale, slug } of await blogDb.allPublishedSlugs()) {
-    entries.push({
-      url: `${BASE}/${locale}/blog/${slug}`,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    });
+  // Published blog posts only (drafts are excluded by the query). Tolerate a
+  // DB hiccup at build time — ISR (revalidate) refreshes the sitemap shortly after.
+  try {
+    for (const { locale, slug } of await blogDb.allPublishedSlugs()) {
+      entries.push({
+        url: `${BASE}/${locale}/blog/${slug}`,
+        changeFrequency: 'monthly',
+        priority: 0.6,
+      });
+    }
+  } catch {
+    // leave blog entries out of this revalidation cycle
   }
   return entries;
 }
