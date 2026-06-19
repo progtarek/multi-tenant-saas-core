@@ -78,7 +78,16 @@ Delivered:
 
 Folds into later phases (per roadmap): full member-management + custom-role-management UI + per-org 2FA toggle → Phase 7; invitation/approval-queue UI + impersonation audit → Phase 8; DB grants/RLS for the append-only audit → Phase 6.
 
-## Phase 6 — RLS hardening (defense-in-depth) ⬜ ← NEXT
+## Phase 6 — RLS hardening (defense-in-depth) ✅
+Completed 2026-06-19. Verified (tests + live): raw query without the org GUC → 0 rows; UPDATE on `audit_log` blocked (append-only); DAL org-scoping; full app runs under RLS; org-delete cascade still cleans audit.
+
+Delivered:
+- **Two-role DB setup** (decisions/0003): app connects as `app_user` (NOBYPASSRLS) at runtime (`DATABASE_URL`, pooled) → subject to RLS; `neondb_owner` (BYPASSRLS owner) for migrations (`DIRECT_DATABASE_URL`). Needed because Neon's owner bypasses RLS. Grants: `packages/db/scripts/setup-app-role.sql`.
+- DAL sets transaction-local GUC `app.current_org_id` (`set_config(.,true)`) — safe with PgBouncer transaction pooling.
+- Migration `0002`: FORCE RLS + org-scoped policies on `audit_log` (append-only: SELECT+INSERT) and `organization_settings` (SELECT+INSERT+UPDATE).
+- Isolation test extended with RLS backstop assertions; prod `DATABASE_URL` switched to `app_user` + redeployed.
+
+## Phase 7 — Member management UI ⬜ ← NEXT
 ## Phase 7 — Member management UI ⬜
 ## Phase 8 — Super Admin app ⬜
 ## Phase 9 — Blog (MDX) + marketing + RTL polish ⬜

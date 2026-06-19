@@ -33,7 +33,7 @@ packages/ui       (Shadcn components, shared Tailwind v4 theme)
 - **Configurable policies (not hard-coded):** 2FA enforcement (`off`/`optional`/`required`) and onboarding mode (`self-serve` vs `invite-only-with-approval`).
 - Every user-facing string **bilingual (AR/EN)** and **RTL-correct**: CSS logical properties + Tailwind `rtl:`/`ltr:`; no physical `ml-/mr-/left-/right-` in shared UI.
 - Planning task tags: `[plugin]` / `[config]` / `[build]`.
-- **Neon:** direct URL for migrations, pooled URL at runtime.
+- **Neon / RLS:** runtime connects as **`app_user`** (NOBYPASSRLS, pooled `DATABASE_URL`) → subject to RLS; migrations use the **owner** (`DIRECT_DATABASE_URL`). The DAL sets a transaction-local GUC (`app.current_org_id`); RLS policies on `audit_log`/`organization_settings` back the app-layer scoping. (Phase 6; `docs/decisions/0003`.)
 
 ## Commands
 `pnpm dev | build | lint | typecheck | test` (turbo). The full gate before declaring a phase done:
