@@ -1,4 +1,4 @@
-import { db } from '@sword/db';
+import { db, firstOrganizationIdForUser } from '@sword/db';
 import { sendInvitationEmail, sendVerificationEmail } from '@sword/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -41,6 +41,20 @@ export const auth = betterAuth({
       } catch (err) {
         console.warn('[email] verification send threw:', err);
       }
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          // Better Auth leaves activeOrganizationId null on every fresh login. Default
+          // it to the user's earliest org membership so org-scoped pages (members, roles,
+          // settings, billing) work immediately after sign-in — not only in the session
+          // where the org happened to be created. Still re-selectable via the switcher.
+          const activeOrganizationId = await firstOrganizationIdForUser(session.userId);
+          return { data: { ...session, activeOrganizationId } };
+        },
+      },
     },
   },
   plugins: [

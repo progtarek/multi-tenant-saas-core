@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../client';
 import { member, organization, user } from '../schema/auth';
 import { auditLog, organizationSettings } from '../schema/app';
@@ -26,6 +26,20 @@ export type TwoFactorEnforcement = 'off' | 'optional' | 'required';
  * app-layer `organization_id` filter). This module is the ONLY raw-db importer for
  * these tables.
  */
+/**
+ * The user's earliest organization membership — used to default a session's active
+ * org at login (the `member` table is auth-owned and not RLS'd, so no GUC needed).
+ */
+export async function firstOrganizationIdForUser(userId: string): Promise<string | null> {
+  const rows = await db
+    .select({ organizationId: member.organizationId })
+    .from(member)
+    .where(eq(member.userId, userId))
+    .orderBy(asc(member.createdAt))
+    .limit(1);
+  return rows[0]?.organizationId ?? null;
+}
+
 export function tenant(ctx: TenantContext) {
   const orgId = ctx.organizationId;
   return {
