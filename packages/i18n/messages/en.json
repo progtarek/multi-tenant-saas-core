@@ -37,5 +37,39 @@
     "auditEmpty": "No audit entries yet.",
     "forbiddenTitle": "Access denied",
     "forbiddenBody": "You don't have permission to view this page."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "members": "Members",
+    "roles": "Roles",
+    "settings": "Settings"
+  },
+  "members": {
+    "title": "Members",
+    "noOrg": "Create or select an organization first.",
+    "invite": "Invite",
+    "membersHeading": "Team",
+    "pendingHeading": "Pending invitations",
+    "remove": "Remove",
+    "cancel": "Cancel"
+  },
+  "roles": {
+    "title": "Roles",
+    "forbidden": "You don't have permission to view roles.",
+    "builtInHeading": "Built-in roles",
+    "customHeading": "Custom roles",
+    "noCustom": "No custom roles yet.",
+    "create": "Create role",
+    "roleName": "Role name",
+    "delete": "Delete"
+  },
+  "settings": {
+    "twoFactorTitle": "Two-factor enforcement",
+    "twoFactorDesc": "Require two-factor authentication for members of this organization.",
+    "inherit": "Use deployment default ({value})",
+    "off": "Off",
+    "optional": "Optional",
+    "required": "Required",
+    "forbidden": "You don't have permission to manage settings."
   }
 }

@@ -37,5 +37,39 @@
     "auditEmpty": "لا توجد إدخالات في السجل بعد.",
     "forbiddenTitle": "تم رفض الوصول",
     "forbiddenBody": "ليس لديك إذن لعرض هذه الصفحة."
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "members": "الأعضاء",
+    "roles": "الأدوار",
+    "settings": "الإعدادات"
+  },
+  "members": {
+    "title": "الأعضاء",
+    "noOrg": "أنشئ مؤسسة أو اخترها أولاً.",
+    "invite": "دعوة",
+    "membersHeading": "الفريق",
+    "pendingHeading": "الدعوات المعلّقة",
+    "remove": "إزالة",
+    "cancel": "إلغاء"
+  },
+  "roles": {
+    "title": "الأدوار",
+    "forbidden": "ليس لديك إذن لعرض الأدوار.",
+    "builtInHeading": "الأدوار المدمجة",
+    "customHeading": "الأدوار المخصّصة",
+    "noCustom": "لا توجد أدوار مخصّصة بعد.",
+    "create": "إنشاء دور",
+    "roleName": "اسم الدور",
+    "delete": "حذف"
+  },
+  "settings": {
+    "twoFactorTitle": "فرض المصادقة الثنائية",
+    "twoFactorDesc": "اطلب المصادقة الثنائية لأعضاء هذه المؤسسة.",
+    "inherit": "استخدام الإعداد الافتراضي ({value})",
+    "off": "إيقاف",
+    "optional": "اختياري",
+    "required": "إلزامي",
+    "forbidden": "ليس لديك إذن لإدارة الإعدادات."
   }
 }
