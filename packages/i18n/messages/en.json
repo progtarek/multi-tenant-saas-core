@@ -45,7 +45,9 @@
     "members": "Members",
     "roles": "Roles",
     "settings": "Settings",
-    "billing": "Billing"
+    "billing": "Billing",
+    "application": "Application",
+    "switchWorkspace": "Switch workspace"
   },
   "members": {
     "title": "Members",
@@ -84,9 +86,21 @@
     "subtitle": "Simple, flat per-organization plans. Billed in KWD.",
     "cta": "Get started",
     "note": "Prices in Kuwaiti Dinar (KWD). Billing arrives in a later release.",
-    "free": { "name": "Free", "price": "KWD 0", "desc": "Up to 3 members. Core features." },
-    "team": { "name": "Team", "price": "KWD 9 / mo", "desc": "Up to 15 members. Custom roles." },
-    "business": { "name": "Business", "price": "KWD 29 / mo", "desc": "Unlimited members. Priority support." }
+    "free": {
+      "name": "Free",
+      "price": "KWD 0",
+      "desc": "Up to 3 members. Core features."
+    },
+    "team": {
+      "name": "Team",
+      "price": "KWD 9 / mo",
+      "desc": "Up to 15 members. Custom roles."
+    },
+    "business": {
+      "name": "Business",
+      "price": "KWD 29 / mo",
+      "desc": "Unlimited members. Priority support."
+    }
   },
   "billing": {
     "title": "Billing",
@@ -111,9 +125,15 @@
     "upToMembers": "Up to {n} members",
     "checkoutNote": "Checkout is not enabled yet — payments arrive in a later release.",
     "tiers": {
-      "free": { "name": "Free" },
-      "team": { "name": "Team" },
-      "business": { "name": "Business" }
+      "free": {
+        "name": "Free"
+      },
+      "team": {
+        "name": "Team"
+      },
+      "business": {
+        "name": "Business"
+      }
     },
     "status": {
       "active": "Active",

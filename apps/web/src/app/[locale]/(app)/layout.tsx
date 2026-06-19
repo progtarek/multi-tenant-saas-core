@@ -1,13 +1,13 @@
 import { auth, getActiveOrganizationId } from '@sword/auth';
 import { tenant } from '@sword/db';
-import { Link } from '@sword/i18n';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/locale-switcher';
-import { OrgSwitcher } from '@/components/org-switcher';
+import { SidebarNav } from '@/components/sidebar-nav';
 import { SignOutButton } from '@/components/sign-out-button';
+import { WorkspaceMenu } from '@/components/workspace-menu';
 
 export default async function AppLayout({
   children,
@@ -39,34 +39,42 @@ export default async function AppLayout({
     }
   }
   const tn = await getTranslations('nav');
+  const navItems = [
+    { href: '/dashboard', label: tn('dashboard') },
+    { href: '/members', label: tn('members') },
+    { href: '/roles', label: tn('roles') },
+    { href: '/settings/billing', label: tn('billing') },
+  ];
 
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between border-b px-6 py-3">
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/dashboard" className="font-semibold">
-            Sword
-          </Link>
-          <Link href="/members" className="text-muted-foreground hover:text-foreground">
-            {tn('members')}
-          </Link>
-          <Link href="/roles" className="text-muted-foreground hover:text-foreground">
-            {tn('roles')}
-          </Link>
-          <Link href="/settings/security" className="text-muted-foreground hover:text-foreground">
-            {tn('settings')}
-          </Link>
-          <Link href="/settings/billing" className="text-muted-foreground hover:text-foreground">
-            {tn('billing')}
-          </Link>
-        </nav>
-        <div className="flex items-center gap-3">
-          <OrgSwitcher orgs={orgs.map((o) => ({ id: o.id, name: o.name }))} activeOrgId={activeOrgId} />
-          <LocaleSwitcher />
-          <SignOutButton />
+    <div className="flex min-h-screen">
+      <aside className="bg-card flex w-64 shrink-0 flex-col border-e">
+        <div className="p-3">
+          <WorkspaceMenu
+            orgs={orgs.map((o) => ({ id: o.id, name: o.name }))}
+            activeOrgId={activeOrgId}
+            user={{
+              name: session.user.name,
+              email: session.user.email,
+              image: session.user.image ?? null,
+            }}
+          />
         </div>
-      </header>
-      <main className="mx-auto max-w-3xl p-6">{children}</main>
+        <nav className="flex-1 px-3 pb-3">
+          <p className="text-muted-foreground px-2 pt-2 pb-1 text-xs font-medium">
+            {tn('application')}
+          </p>
+          <SidebarNav items={navItems} />
+        </nav>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center justify-end border-b px-6">
+          <LocaleSwitcher />
+        </header>
+        <main className="flex-1 p-6">
+          <div className="mx-auto max-w-4xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }
