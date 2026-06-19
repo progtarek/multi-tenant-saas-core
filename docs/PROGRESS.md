@@ -107,6 +107,25 @@ Delivered:
 
 Deferred (thin, per roadmap): impersonation UI (admin-plugin primitive available), onboarding approval-queue UI, billing/seat oversight (stub until billing). Admin app is English-only (internal tool).
 
-## Phase 9 — Blog (MDX) + marketing + RTL polish ⬜ ← NEXT
-## Phase 10 — Payments seam (flat/tiered per-org) ⬜
-## Phase 11 — Billing implementation (deferred) ⬜
+## Phase 9 — Blog (MDX) + marketing + RTL polish ✅
+Completed 2026-06-19. Verified: typecheck/lint/test/build green; runtime — blog renders en + ar (RTL), MDX body both langs, pricing (KWD tiers), sitemap lists localized URLs; live.
+
+Delivered (`apps/web`):
+- Bilingual **MDX blog** (`next-mdx-remote`): `/[locale]/blog` index + `/[locale]/blog/[slug]` posts (SSG), `content/blog/{en,ar}/*.mdx`, en fallback; `lib/blog.ts` (gray-matter).
+- **Pricing/marketing**: `/[locale]/pricing` (flat per-org tiers in KWD), home links.
+- **SEO**: `sitemap.ts` (locale-aware + blog) + `robots.ts` (app routes disallowed).
+- **Full RTL audit**: no physical-direction classes in source (logical utilities throughout).
+
+## Phase 10 — Payments seam (flat/tiered per-org) ✅
+Completed 2026-06-19. Verified: typecheck 7/7, lint 3/3, test (billing money/tier unit suite + db isolation 4/4), build 2/2; subscription table + RLS verified directly (app_user SELECT under RLS, deny-by-default insert); billing route loads at runtime (en/ar).
+
+Delivered:
+- **`@sword/billing` package** — the provider-agnostic seam:
+  - `money.ts`: integer **fils** model (KWD, 3 decimals) — `formatFils`/`formatKwd`/`kwdToFils`, never floats.
+  - `plans.ts`: flat per-org tiers (free/team/business) priced in fils, member caps, `canAddMember` tier-limit fn.
+  - `provider.ts`: `PaymentProvider` interface (`createCheckout`/`cancelSubscription`/`handleWebhook`) + no-op `stubPaymentProvider` + `getPaymentProvider()`. MyFatoorah implements this in Phase 11.
+- **Billing data model**: `subscription` table (one per org, org-scoped, **RLS** SELECT/INSERT/UPDATE keyed on `app.current_org_id`, FORCE RLS) — migration `0004`. DAL `getSubscription`/`setSubscriptionTier` (GUC-scoped).
+- **Tier-limit seam wired**: `lib/billing.ts` `assertSeatAvailable` (members + pending invites vs cap, fails open) called in `inviteMemberAction`.
+- **Billing settings page** `/[locale]/settings/billing` (current plan + seat usage + tiers in KWD; checkout disabled — stub); nav link; `billing` i18n namespace (en/ar).
+
+## Phase 11 — Billing implementation (deferred) ⬜ ← NEXT

@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
     '@sword/ui',
     '@sword/config',
     '@sword/auth',
+    '@sword/billing',
     '@sword/db',
     '@sword/i18n',
     '@sword/email',

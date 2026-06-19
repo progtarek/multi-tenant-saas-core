@@ -44,7 +44,8 @@
     "dashboard": "Dashboard",
     "members": "Members",
     "roles": "Roles",
-    "settings": "Settings"
+    "settings": "Settings",
+    "billing": "Billing"
   },
   "members": {
     "title": "Members",
@@ -86,5 +87,32 @@
     "free": { "name": "Free", "price": "KWD 0", "desc": "Up to 3 members. Core features." },
     "team": { "name": "Team", "price": "KWD 9 / mo", "desc": "Up to 15 members. Custom roles." },
     "business": { "name": "Business", "price": "KWD 29 / mo", "desc": "Unlimited members. Priority support." }
+  },
+  "billing": {
+    "title": "Billing",
+    "subtitle": "Your organization's plan and seat usage.",
+    "currentPlan": "Current plan",
+    "price": "Price",
+    "free": "Free",
+    "month": "month",
+    "seats": "Seats",
+    "seatsUsed": "{used} of {cap}",
+    "availablePlans": "Available plans",
+    "yourPlan": "Your plan",
+    "comingSoon": "Coming soon",
+    "unlimited": "Unlimited",
+    "unlimitedMembers": "Unlimited members",
+    "upToMembers": "Up to {n} members",
+    "checkoutNote": "Checkout is not enabled yet — payments arrive in a later release.",
+    "tiers": {
+      "free": { "name": "Free" },
+      "team": { "name": "Team" },
+      "business": { "name": "Business" }
+    },
+    "status": {
+      "active": "Active",
+      "canceled": "Canceled",
+      "past_due": "Past due"
+    }
   }
 }

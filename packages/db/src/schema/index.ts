@@ -5,3 +5,4 @@
 // are hand-authored alongside it and re-exported here.
 export * from './auth';
 export * from './app';
+export * from './billing';

@@ -1,0 +1,98 @@
+import { getActiveOrganizationId, hasPermission } from '@sword/auth';
+import { PLAN_TIERS, PLANS, formatKwd } from '@sword/billing';
+import { headers } from 'next/headers';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getOrgPlan, seatUsage } from '@/lib/billing';
+
+export default async function BillingPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations('billing');
+  const h = await headers();
+  const orgId = await getActiveOrganizationId(h);
+  const canManage = await hasPermission(h, { settings: ['manage'] });
+  if (!orgId || !canManage) {
+    const tf = await getTranslations('settings');
+    return <p className="text-muted-foreground text-sm">{tf('forbidden')}</p>;
+  }
+
+  const { tier, plan, status } = await getOrgPlan(orgId, null);
+  const used = await seatUsage(h, orgId);
+  const lang = locale === 'ar' ? 'ar' : 'en';
+  const cap = plan.memberCap === null ? t('unlimited') : String(plan.memberCap);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
+      </div>
+
+      <section className="rounded-lg border p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-muted-foreground text-sm">{t('currentPlan')}</p>
+            <p className="text-lg font-semibold">{t(`tiers.${tier}.name`)}</p>
+          </div>
+          <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs">
+            {t(`status.${status}`)}
+          </span>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <dt className="text-muted-foreground">{t('price')}</dt>
+            <dd>
+              {plan.priceFils === 0
+                ? t('free')
+                : `${formatKwd(plan.priceFils, lang)} / ${t('month')}`}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">{t('seats')}</dt>
+            <dd>{t('seatsUsed', { used, cap })}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-medium">{t('availablePlans')}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {PLAN_TIERS.map((tk) => {
+            const p = PLANS[tk];
+            const isCurrent = tk === tier;
+            return (
+              <div
+                key={tk}
+                className={`rounded-lg border p-4 ${isCurrent ? 'border-foreground' : ''}`}
+              >
+                <p className="font-semibold">{t(`tiers.${tk}.name`)}</p>
+                <p className="mt-1 text-lg font-semibold">
+                  {p.priceFils === 0 ? t('free') : formatKwd(p.priceFils, lang)}
+                  {p.priceFils !== 0 && (
+                    <span className="text-muted-foreground text-xs"> / {t('month')}</span>
+                  )}
+                </p>
+                <p className="text-muted-foreground mt-2 text-xs">
+                  {p.memberCap === null ? t('unlimitedMembers') : t('upToMembers', { n: p.memberCap })}
+                </p>
+                {isCurrent ? (
+                  <p className="mt-3 text-xs font-medium">{t('yourPlan')}</p>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title={t('comingSoon')}
+                    className="text-muted-foreground mt-3 w-full cursor-not-allowed rounded-md border px-3 py-1.5 text-xs"
+                  >
+                    {t('comingSoon')}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-muted-foreground text-xs">{t('checkoutNote')}</p>
+      </section>
+    </div>
+  );
+}

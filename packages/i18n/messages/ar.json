@@ -44,7 +44,8 @@
     "dashboard": "لوحة التحكم",
     "members": "الأعضاء",
     "roles": "الأدوار",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "billing": "الفوترة"
   },
   "members": {
     "title": "الأعضاء",
@@ -86,5 +87,32 @@
     "free": { "name": "مجاني", "price": "0 د.ك", "desc": "حتى 3 أعضاء. الميزات الأساسية." },
     "team": { "name": "فريق", "price": "9 د.ك / شهر", "desc": "حتى 15 عضوًا. أدوار مخصّصة." },
     "business": { "name": "أعمال", "price": "29 د.ك / شهر", "desc": "أعضاء غير محدودين. دعم بأولوية." }
+  },
+  "billing": {
+    "title": "الفوترة",
+    "subtitle": "خطة مؤسستك واستخدام المقاعد.",
+    "currentPlan": "الخطة الحالية",
+    "price": "السعر",
+    "free": "مجاني",
+    "month": "شهر",
+    "seats": "المقاعد",
+    "seatsUsed": "{used} من {cap}",
+    "availablePlans": "الخطط المتاحة",
+    "yourPlan": "خطتك",
+    "comingSoon": "قريبًا",
+    "unlimited": "غير محدود",
+    "unlimitedMembers": "أعضاء غير محدودين",
+    "upToMembers": "حتى {n} أعضاء",
+    "checkoutNote": "الدفع غير مُفعّل بعد — ستتوفّر المدفوعات في إصدار لاحق.",
+    "tiers": {
+      "free": { "name": "مجاني" },
+      "team": { "name": "فريق" },
+      "business": { "name": "أعمال" }
+    },
+    "status": {
+      "active": "نشط",
+      "canceled": "ملغى",
+      "past_due": "متأخر السداد"
+    }
   }
 }

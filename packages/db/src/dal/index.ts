@@ -1,6 +1,7 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../client';
 import { auditLog, organizationSettings } from '../schema/app';
+import { subscription } from '../schema/billing';
 
 export interface TenantContext {
   organizationId: string;
@@ -92,6 +93,53 @@ export function tenant(ctx: TenantContext) {
           .onConflictDoUpdate({
             target: organizationSettings.organizationId,
             set: { twoFactorEnforcement: value, updatedAt: new Date() },
+          });
+      });
+    },
+
+    /** Org subscription row (null = implicitly the free tier). */
+    async getSubscription() {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.current_org_id', ${orgId}, true)`);
+        const rows = await tx
+          .select()
+          .from(subscription)
+          .where(eq(subscription.organizationId, orgId))
+          .limit(1);
+        return rows[0] ?? null;
+      });
+    },
+
+    /** Upsert the org's plan tier. Called by billing webhooks / admin comps (Phase 11). */
+    async setSubscriptionTier(input: {
+      tier: string;
+      status?: string;
+      provider?: string | null;
+      providerSubscriptionId?: string | null;
+      currentPeriodEnd?: Date | null;
+    }) {
+      return db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('app.current_org_id', ${orgId}, true)`);
+        await tx
+          .insert(subscription)
+          .values({
+            organizationId: orgId,
+            tier: input.tier,
+            status: input.status ?? 'active',
+            provider: input.provider ?? null,
+            providerSubscriptionId: input.providerSubscriptionId ?? null,
+            currentPeriodEnd: input.currentPeriodEnd ?? null,
+          })
+          .onConflictDoUpdate({
+            target: subscription.organizationId,
+            set: {
+              tier: input.tier,
+              status: input.status ?? 'active',
+              provider: input.provider ?? null,
+              providerSubscriptionId: input.providerSubscriptionId ?? null,
+              currentPeriodEnd: input.currentPeriodEnd ?? null,
+              updatedAt: new Date(),
+            },
           });
       });
     },

@@ -3,6 +3,7 @@
 import { auth, hasPermission } from '@sword/auth';
 import { tenant } from '@sword/db';
 import { headers } from 'next/headers';
+import { assertSeatAvailable } from '@/lib/billing';
 
 type Result = { ok?: boolean; error?: string };
 
@@ -27,6 +28,8 @@ export async function inviteMemberAction(email: string, role: string): Promise<R
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
   try {
+    // Tier-limit seam: block once the org reaches its plan's seat cap.
+    await assertSeatAvailable(h, orgId, session.user.id);
     await auth.api.createInvitation({ headers: h, body: { email, role: role as 'member' } });
     await audit(orgId, session.user.id, 'member.invited', 'invitation', { email, role });
     return { ok: true };

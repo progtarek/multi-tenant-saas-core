@@ -56,6 +56,9 @@ export default async function AppLayout({
           <Link href="/settings/security" className="text-muted-foreground hover:text-foreground">
             {tn('settings')}
           </Link>
+          <Link href="/settings/billing" className="text-muted-foreground hover:text-foreground">
+            {tn('billing')}
+          </Link>
         </nav>
         <div className="flex items-center gap-3">
           <OrgSwitcher orgs={orgs.map((o) => ({ id: o.id, name: o.name }))} activeOrgId={activeOrgId} />
