@@ -3,7 +3,7 @@
 import { Link, useRouter } from '@sword/i18n';
 import { Button, Input } from '@sword/ui';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 
 export default function SignUpPage() {
@@ -15,6 +15,11 @@ export default function SignUpPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Preserve a pending invitation through auth so the invitee returns to the accept page.
+  const [invitation, setInvitation] = useState<string | null>(null);
+  useEffect(() => {
+    setInvitation(new URLSearchParams(window.location.search).get('invitation'));
+  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -26,7 +31,7 @@ export default function SignUpPage() {
         setError(signUpError.message ?? t('genericError'));
         return;
       }
-      router.push('/dashboard');
+      router.push(invitation ? `/accept-invitation/${invitation}` : '/dashboard');
       router.refresh();
     } catch {
       setError(t('genericError'));
@@ -73,7 +78,10 @@ export default function SignUpPage() {
       </form>
       <p className="text-muted-foreground text-center text-sm">
         {t('haveAccount')}{' '}
-        <Link href="/sign-in" className="text-foreground underline">
+        <Link
+          href={invitation ? { pathname: '/sign-in', query: { invitation } } : '/sign-in'}
+          className="text-foreground underline"
+        >
           {tc('signIn')}
         </Link>
       </p>

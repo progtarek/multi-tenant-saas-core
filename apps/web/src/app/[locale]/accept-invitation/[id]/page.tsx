@@ -25,10 +25,10 @@ export default async function AcceptInvitationPage({
         <h1 className="text-xl font-semibold">{t('title')}</h1>
         <p className="text-muted-foreground text-sm">{t('signedOut')}</p>
         <div className="flex justify-center gap-4 text-sm">
-          <Link href="/sign-in" className="underline">
+          <Link href={{ pathname: '/sign-in', query: { invitation: id } }} className="underline">
             {t('signIn')}
           </Link>
-          <Link href="/sign-up" className="underline">
+          <Link href={{ pathname: '/sign-up', query: { invitation: id } }} className="underline">
             {t('signUp')}
           </Link>
         </div>
@@ -46,6 +46,7 @@ export default async function AcceptInvitationPage({
           <InvitationActions
             invitationId={inv.id}
             organizationId={inv.organizationId}
+            locale={locale}
             acceptLabel={t('accept')}
             declineLabel={t('decline')}
           />

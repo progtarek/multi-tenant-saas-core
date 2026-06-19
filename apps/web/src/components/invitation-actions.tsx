@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from '@sword/i18n';
 import { Button } from '@sword/ui';
 import { useState } from 'react';
 import { acceptInvitationAction, rejectInvitationAction } from '@/lib/invitation-actions';
@@ -8,15 +7,16 @@ import { acceptInvitationAction, rejectInvitationAction } from '@/lib/invitation
 export function InvitationActions({
   invitationId,
   organizationId,
+  locale,
   acceptLabel,
   declineLabel,
 }: {
   invitationId: string;
   organizationId: string;
+  locale: string;
   acceptLabel: string;
   declineLabel: string;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState<null | 'accept' | 'decline'>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,15 +25,11 @@ export function InvitationActions({
     setError(null);
     const res =
       kind === 'accept'
-        ? await acceptInvitationAction(invitationId, organizationId)
-        : await rejectInvitationAction(invitationId);
-    if (res.error) {
-      setError(res.error);
-      setBusy(null);
-      return;
-    }
-    router.push('/dashboard');
-    router.refresh();
+        ? await acceptInvitationAction(invitationId, organizationId, locale)
+        : await rejectInvitationAction(invitationId, locale);
+    // Only reached on failure — success redirects server-side.
+    if (res?.error) setError(res.error);
+    setBusy(null);
   }
 
   return (
