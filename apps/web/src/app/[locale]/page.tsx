@@ -7,6 +7,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('home');
+  const tb = await getTranslations('blog');
+  const tp = await getTranslations('pricing');
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-6 p-8">
@@ -18,6 +20,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Button asChild>
         <Link href="/sign-in">{t('getStarted')}</Link>
       </Button>
+      <div className="text-muted-foreground flex gap-4 text-sm">
+        <Link href="/blog" className="hover:text-foreground">
+          {tb('title')}
+        </Link>
+        <Link href="/pricing" className="hover:text-foreground">
+          {tp('title')}
+        </Link>
+      </div>
     </main>
   );
 }
