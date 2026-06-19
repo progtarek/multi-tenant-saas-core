@@ -39,8 +39,19 @@ Notes:
 - Dev/preview DB = Neon free tier; production DB = a different provider (set its `DATABASE_URL` in prod env). Code is provider-agnostic.
 - Pending: set DB/auth env vars on Vercel + redeploy (deployed apps still on Phase 1); GitHub↔Vercel auto-deploy not connected.
 
-## Phase 3 — i18n/RTL foundation + app shell ⬜ ← NEXT
-## Phase 4 — Email foundation (React Email + Resend) ⬜
+## Phase 3 — i18n/RTL foundation + app shell ✅
+Completed 2026-06-19. Verified: typecheck 5/5, lint 3/3, test 2/2, build 2/2; runtime — `/`→307→`/en`, `/en` `dir=ltr`, `/ar` `dir=rtl` with Arabic, `/ar/sign-in` Arabic title, `/api/*` not locale-redirected.
+
+Delivered:
+- `packages/i18n` — next-intl routing (en/ar, locale-prefixed `always`), navigation APIs (Link/useRouter/usePathname), RTL `getDirection`, AR/EN catalogs (`messages/{en,ar}.json`), `getMessages`.
+- `apps/web` restructured to `app/[locale]/…`; `middleware.ts` (next-intl; auth guards compose here in Phase 5); `i18n/request.ts`; `next.config` wrapped with the next-intl plugin.
+- `[locale]/layout.tsx` sets `<html lang dir>` + `NextIntlClientProvider`; localized home; localized **sign-in / sign-up** on the Phase 2 `authClient`; `LocaleSwitcher` (preserves route). Logical utilities (`start/end`) for RTL.
+- `packages/ui` — added `Input`.
+
+Notes:
+- Scope = `apps/web` (admin gets i18n in Phase 8). Remaining auth screens (verify, forgot-password, 2FA enroll/challenge) land with their phases (Phase 4 email, Phase 5 2FA). Full RTL component audit is Phase 9.
+
+## Phase 4 — Email foundation (React Email + Resend) ⬜ ← NEXT
 ## Phase 5 — Orgs, invitations, RBAC + DAL (+ audit, onboarding, automated isolation test) ⬜ ⭐ earliest demo
 ## Phase 6 — RLS hardening ⬜
 ## Phase 7 — Member management UI ⬜

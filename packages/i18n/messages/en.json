@@ -1,0 +1,27 @@
+{
+  "common": {
+    "appName": "Sword",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "loading": "Please wait…",
+    "localeName": "English"
+  },
+  "home": {
+    "title": "Sword",
+    "subtitle": "Multi-tenant SaaS core — internationalization & RTL foundation.",
+    "getStarted": "Get started"
+  },
+  "auth": {
+    "signInTitle": "Welcome back",
+    "signInSubtitle": "Sign in to your account",
+    "signUpTitle": "Create your account",
+    "signUpSubtitle": "Start using the platform",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "genericError": "Something went wrong. Please try again."
+  }
+}

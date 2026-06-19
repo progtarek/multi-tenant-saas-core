@@ -1,0 +1,67 @@
+'use client';
+
+import { Link, useRouter } from '@sword/i18n';
+import { Button, Input } from '@sword/ui';
+import { useTranslations } from 'next-intl';
+import { type FormEvent, useState } from 'react';
+import { authClient } from '@/lib/auth-client';
+
+export default function SignInPage() {
+  const t = useTranslations('auth');
+  const tc = useTranslations('common');
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    const { error: signInError } = await authClient.signIn.email({ email, password });
+    setLoading(false);
+    if (signInError) {
+      setError(signInError.message ?? t('genericError'));
+      return;
+    }
+    router.push('/');
+  }
+
+  return (
+    <div className="w-full max-w-sm space-y-6">
+      <div className="space-y-1 text-center">
+        <h1 className="text-2xl font-bold">{t('signInTitle')}</h1>
+        <p className="text-muted-foreground text-sm">{t('signInSubtitle')}</p>
+      </div>
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Input
+          type="email"
+          required
+          autoComplete="email"
+          placeholder={tc('email')}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Input
+          type="password"
+          required
+          autoComplete="current-password"
+          placeholder={tc('password')}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        {error ? <p className="text-destructive text-sm">{error}</p> : null}
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? tc('loading') : tc('signIn')}
+        </Button>
+      </form>
+      <p className="text-muted-foreground text-center text-sm">
+        {t('noAccount')}{' '}
+        <Link href="/sign-up" className="text-foreground underline">
+          {tc('signUp')}
+        </Link>
+      </p>
+    </div>
+  );
+}

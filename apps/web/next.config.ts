@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { config as loadEnv } from 'dotenv';
+import createNextIntlPlugin from 'next-intl/plugin';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,12 +11,14 @@ const monorepoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // vars come from project settings.
 loadEnv({ path: join(monorepoRoot, '.env') });
 
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: { root: monorepoRoot },
   // Internal packages are shipped as source and transpiled by the app.
-  transpilePackages: ['@sword/ui', '@sword/config', '@sword/auth', '@sword/db'],
+  transpilePackages: ['@sword/ui', '@sword/config', '@sword/auth', '@sword/db', '@sword/i18n'],
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

@@ -1,0 +1,27 @@
+{
+  "common": {
+    "appName": "Sword",
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "name": "الاسم",
+    "loading": "يرجى الانتظار…",
+    "localeName": "العربية"
+  },
+  "home": {
+    "title": "Sword",
+    "subtitle": "نواة SaaS متعددة المستأجرين — أساس التعدّد اللغوي ودعم الكتابة من اليمين إلى اليسار.",
+    "getStarted": "ابدأ الآن"
+  },
+  "auth": {
+    "signInTitle": "مرحبًا بعودتك",
+    "signInSubtitle": "سجّل الدخول إلى حسابك",
+    "signUpTitle": "أنشئ حسابك",
+    "signUpSubtitle": "ابدأ باستخدام المنصة",
+    "noAccount": "ليس لديك حساب؟",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "genericError": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+  }
+}
