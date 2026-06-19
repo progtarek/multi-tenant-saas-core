@@ -5,50 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1781827405899,
-      "tag": "0000_colossal_norrin_radd",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1781831024377,
-      "tag": "0001_abandoned_betty_ross",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1781832793220,
-      "tag": "0002_rls_policies",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1781834688035,
-      "tag": "0003_bored_the_hood",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1781837109667,
-      "tag": "0004_high_ben_grimm",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1781841861783,
-      "tag": "0005_adorable_stature",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1781895900294,
-      "tag": "0006_bored_kabuki",
+      "when": 1781898641391,
+      "tag": "0000_green_random",
       "breakpoints": true
     }
   ]
