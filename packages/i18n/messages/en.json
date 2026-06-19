@@ -120,5 +120,17 @@
       "canceled": "Canceled",
       "past_due": "Past due"
     }
+  },
+  "invitation": {
+    "title": "You're invited",
+    "signedOut": "Sign in or create an account with the invited email to accept this invitation.",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "body": "{inviter} invited you to join {org} as {role}.",
+    "accept": "Accept invitation",
+    "decline": "Decline",
+    "invalidTitle": "Invitation unavailable",
+    "invalid": "This invitation is invalid, expired, or was sent to a different email. You're signed in as {email}.",
+    "goDashboard": "Go to dashboard"
   }
 }
