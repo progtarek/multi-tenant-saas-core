@@ -25,8 +25,21 @@ Shipped (2026-06-19):
   - admin → https://sword-admin-seven.vercel.app (the `sword-admin` auto-alias was globally taken, so Vercel assigned `-seven`).
 - Both verified live: `GET /` → 200, `GET /api/health` → `{"status":"ok",...}`.
 
-## Phase 2 — DB + Better Auth core (incl. configurable 2FA) ⬜ ← NEXT
-## Phase 3 — i18n/RTL foundation + app shell ⬜
+## Phase 2 — DB + Better Auth core (incl. configurable 2FA) ✅
+Completed 2026-06-19. Verified green: typecheck 5/5, lint 3/3, test 2/2, build 2/2; migration applied to Neon; live sign-up + sign-in smoke against Neon (then cleaned up).
+
+Delivered:
+- `packages/db` — portable Drizzle layer on the vanilla `pg` driver (provider-agnostic — swap providers via env). Pooled `DATABASE_URL` at runtime, `DIRECT_DATABASE_URL` for migrations. Connectivity verified (Neon, Postgres 18.4).
+- `packages/auth` — Better Auth server: organization + admin + twoFactor plugins, Drizzle adapter, email+password (verification deferred to Phase 4). `getSession` helper. **2FA enforcement policy seam** (`off`/`optional`/`required`, env-configurable; per-org override binds in Phase 5).
+- Schema via `@better-auth/cli` → `packages/db/src/schema/auth.ts` (8 tables: user, session, account, verification, organization, member, invitation, two_factor) + migration `0000_*` applied to Neon.
+- `apps/web` — Better Auth handler at `/api/auth/[...all]`, React `authClient`, root-`.env` loading in `next.config`.
+- Secrets: gitignored `.env` (+ `.env.example`); `BETTER_AUTH_SECRET` generated locally.
+
+Notes:
+- Dev/preview DB = Neon free tier; production DB = a different provider (set its `DATABASE_URL` in prod env). Code is provider-agnostic.
+- Pending: set DB/auth env vars on Vercel + redeploy (deployed apps still on Phase 1); GitHub↔Vercel auto-deploy not connected.
+
+## Phase 3 — i18n/RTL foundation + app shell ⬜ ← NEXT
 ## Phase 4 — Email foundation (React Email + Resend) ⬜
 ## Phase 5 — Orgs, invitations, RBAC + DAL (+ audit, onboarding, automated isolation test) ⬜ ⭐ earliest demo
 ## Phase 6 — RLS hardening ⬜
