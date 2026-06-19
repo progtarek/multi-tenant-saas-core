@@ -1,0 +1,14 @@
+# Local build output + caches — Vercel installs deps and builds remotely, so these
+# must never be uploaded (large cache files also trip the 100 MB per-file limit).
+node_modules
+.next
+.turbo
+.vercel
+*.tsbuildinfo
+
+# Secrets + local-only artifacts (env comes from Vercel project settings)
+.env
+.env.*
+!.env.example
+docs/history/*.jsonl
+*.log
