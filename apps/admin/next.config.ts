@@ -1,15 +1,21 @@
 import type { NextConfig } from 'next';
+import { config as loadEnv } from 'dotenv';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Pin the workspace root so Next doesn't pick up an unrelated parent lockfile.
 const monorepoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+loadEnv({ path: join(monorepoRoot, '.env') });
+
+// The admin app connects as the OWNER role (cross-tenant, bypasses RLS) and uses its
+// own auth URL. Locally we override the shared values; on Vercel they're set directly.
+if (process.env.ADMIN_DATABASE_URL) process.env.DATABASE_URL = process.env.ADMIN_DATABASE_URL;
+if (process.env.ADMIN_BETTER_AUTH_URL) process.env.BETTER_AUTH_URL = process.env.ADMIN_BETTER_AUTH_URL;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: { root: monorepoRoot },
-  transpilePackages: ['@sword/ui', '@sword/config'],
+  transpilePackages: ['@sword/ui', '@sword/config', '@sword/auth', '@sword/db', '@sword/email'],
 };
 
 export default nextConfig;

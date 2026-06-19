@@ -36,7 +36,9 @@
     "auditTitle": "سجل التدقيق",
     "auditEmpty": "لا توجد إدخالات في السجل بعد.",
     "forbiddenTitle": "تم رفض الوصول",
-    "forbiddenBody": "ليس لديك إذن لعرض هذه الصفحة."
+    "forbiddenBody": "ليس لديك إذن لعرض هذه الصفحة.",
+    "suspendedTitle": "تم تعليق المؤسسة",
+    "suspendedBody": "تم تعليق هذه المؤسسة. تواصل مع الدعم للمساعدة."
   },
   "nav": {
     "dashboard": "لوحة التحكم",

@@ -1,4 +1,5 @@
 import { auth, getActiveOrganizationId } from '@sword/auth';
+import { tenant } from '@sword/db';
 import { Link } from '@sword/i18n';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -24,6 +25,19 @@ export default async function AppLayout({
   }
   const orgs = (await auth.api.listOrganizations({ headers: h })) ?? [];
   const activeOrgId = await getActiveOrganizationId(h);
+  if (activeOrgId) {
+    const settings = await tenant({ organizationId: activeOrgId, userId: session.user.id }).getSettings();
+    if (settings?.suspended) {
+      const ts = await getTranslations('app');
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+          <h1 className="text-xl font-semibold">{ts('suspendedTitle')}</h1>
+          <p className="text-muted-foreground text-sm">{ts('suspendedBody')}</p>
+          <SignOutButton />
+        </div>
+      );
+    }
+  }
   const tn = await getTranslations('nav');
 
   return (

@@ -36,7 +36,9 @@
     "auditTitle": "Audit log",
     "auditEmpty": "No audit entries yet.",
     "forbiddenTitle": "Access denied",
-    "forbiddenBody": "You don't have permission to view this page."
+    "forbiddenBody": "You don't have permission to view this page.",
+    "suspendedTitle": "Organization suspended",
+    "suspendedBody": "This organization has been suspended. Contact support for help."
   },
   "nav": {
     "dashboard": "Dashboard",
