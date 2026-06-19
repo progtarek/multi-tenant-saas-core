@@ -96,7 +96,17 @@ Delivered (`apps/web (app)`):
 - **Security** (`/settings/security`): per-org 2FA enforcement toggle (off/optional/required/inherit) → `organization_settings` via the DAL.
 - Server actions (`lib/org-admin-actions.ts`) — permission-enforced (org plugin + `hasPermission`), audit-recorded via the DAL. (app) nav + bilingual en/ar + loading/error states.
 
-## Phase 8 — Super Admin app (`apps/admin`) ⬜ ← NEXT
-## Phase 9 — Blog (MDX) + marketing + RTL polish ⬜
+## Phase 8 — Super Admin app (`apps/admin`) ✅
+Completed 2026-06-19. Verified: typecheck 6/6, lint 3/3, test 3/3, build 2/2; runtime — admin dashboard renders, non-admin blocked, suspending an org blocks its members on web; live (https://sword-admin-seven.vercel.app).
+
+Delivered:
+- `apps/admin` — Better Auth + **admin-role gate** (non-admins → "Not authorized"); connects as the **owner** role (cross-tenant, bypasses RLS) via `ADMIN_DATABASE_URL`/`ADMIN_BETTER_AUTH_URL` overrides.
+- Dashboard — platform metrics (orgs/users/members), **org list**, **suspend/reactivate**, recent admin-actions viewer.
+- `packages/db/admin.ts` — cross-tenant queries (admin-only); `admin_audit_log` table (platform-scoped); `suspended` flag on `organization_settings`.
+- `apps/web` — **suspended-org enforcement** (members of a suspended org are blocked app-wide).
+
+Deferred (thin, per roadmap): impersonation UI (admin-plugin primitive available), onboarding approval-queue UI, billing/seat oversight (stub until billing). Admin app is English-only (internal tool).
+
+## Phase 9 — Blog (MDX) + marketing + RTL polish ⬜ ← NEXT
 ## Phase 10 — Payments seam (flat/tiered per-org) ⬜
 ## Phase 11 — Billing implementation (deferred) ⬜
