@@ -1,5 +1,5 @@
-import { auth } from '@sword/auth';
-import { Link } from '@sword/i18n';
+import { auth } from '@core/auth';
+import { Link } from '@core/i18n';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';

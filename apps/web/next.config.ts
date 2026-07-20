@@ -19,13 +19,13 @@ const nextConfig: NextConfig = {
   turbopack: { root: monorepoRoot },
   // Internal packages are shipped as source and transpiled by the app.
   transpilePackages: [
-    '@sword/ui',
-    '@sword/config',
-    '@sword/auth',
-    '@sword/billing',
-    '@sword/db',
-    '@sword/i18n',
-    '@sword/email',
+    '@core/ui',
+    '@core/config',
+    '@core/auth',
+    '@core/billing',
+    '@core/db',
+    '@core/i18n',
+    '@core/email',
   ],
 };
 

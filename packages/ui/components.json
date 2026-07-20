@@ -11,11 +11,11 @@
     "prefix": ""
   },
   "aliases": {
-    "components": "@sword/ui/components",
-    "utils": "@sword/ui/lib/utils",
-    "ui": "@sword/ui/components",
-    "lib": "@sword/ui/lib",
-    "hooks": "@sword/ui/hooks"
+    "components": "@core/ui/components",
+    "utils": "@core/ui/lib/utils",
+    "ui": "@core/ui/components",
+    "lib": "@core/ui/lib",
+    "hooks": "@core/ui/hooks"
   },
   "iconLibrary": "lucide"
 }

@@ -1,4 +1,4 @@
-import { getMessages, routing, type Locale } from '@sword/i18n';
+import { getMessages, routing, type Locale } from '@core/i18n';
 import { getRequestConfig } from 'next-intl/server';
 
 export default getRequestConfig(async ({ requestLocale }) => {

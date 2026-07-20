@@ -1,7 +1,7 @@
 'use client';
 
-import { Link, useRouter } from '@sword/i18n';
-import { Button, Input } from '@sword/ui';
+import { Link, useRouter } from '@core/i18n';
+import { Button, Input } from '@core/ui';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
 import { authClient } from '@/lib/auth-client';

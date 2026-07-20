@@ -1,3 +1,3 @@
-import base from '@sword/config/eslint';
+import base from '@core/config/eslint';
 
 export default [...base];

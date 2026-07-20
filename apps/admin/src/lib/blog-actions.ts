@@ -1,7 +1,7 @@
 'use server';
 
-import { auth, hasBlogPermission } from '@sword/auth';
-import { blogDb } from '@sword/db';
+import { auth, hasBlogPermission } from '@core/auth';
+import { blogDb } from '@core/db';
 import { headers } from 'next/headers';
 import sanitizeHtml from 'sanitize-html';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Link, usePathname } from '@sword/i18n';
+import { Link, usePathname } from '@core/i18n';
 
 export function SidebarNav({ items }: { items: { href: string; label: string }[] }) {
   const pathname = usePathname();

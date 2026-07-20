@@ -1,5 +1,5 @@
-import { blogDb } from '@sword/db';
-import { Link } from '@sword/i18n';
+import { blogDb } from '@core/db';
+import { Link } from '@core/i18n';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 export const revalidate = 60;

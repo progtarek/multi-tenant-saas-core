@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from '@sword/i18n';
+import { useRouter } from '@core/i18n';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { setTwoFactorEnforcementAction } from '@/lib/org-admin-actions';

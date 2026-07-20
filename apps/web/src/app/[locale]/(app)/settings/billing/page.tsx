@@ -1,5 +1,5 @@
-import { getActiveOrganizationId, hasPermission } from '@sword/auth';
-import { PLAN_TIERS, PLANS, formatKwd, getPaymentProvider } from '@sword/billing';
+import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { PLAN_TIERS, PLANS, formatKwd, getPaymentProvider } from '@core/billing';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CancelSubscriptionForm } from '@/components/cancel-subscription-form';

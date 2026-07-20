@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@sword/ui';
+import { Button } from '@core/ui';
 import { useState } from 'react';
 import { acceptInvitationAction, rejectInvitationAction } from '@/lib/invitation-actions';
 

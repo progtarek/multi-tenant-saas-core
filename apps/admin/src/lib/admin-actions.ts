@@ -1,7 +1,7 @@
 'use server';
 
-import { auth } from '@sword/auth';
-import { adminDb } from '@sword/db';
+import { auth } from '@core/auth';
+import { adminDb } from '@core/db';
 import { headers } from 'next/headers';
 
 type Result = { ok?: boolean; error?: string };

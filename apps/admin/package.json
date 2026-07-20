@@ -1,5 +1,5 @@
 {
-  "name": "@sword/admin",
+  "name": "@core/admin",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,10 +12,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sword/auth": "workspace:*",
-    "@sword/config": "workspace:*",
-    "@sword/db": "workspace:*",
-    "@sword/ui": "workspace:*",
+    "@core/auth": "workspace:*",
+    "@core/config": "workspace:*",
+    "@core/db": "workspace:*",
+    "@core/ui": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.11",
     "@tiptap/extension-image": "^2.10.0",
     "@tiptap/extension-link": "^2.10.0",

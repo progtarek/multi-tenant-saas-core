@@ -1,6 +1,6 @@
-import { formatKwd, getPaymentProvider, planForTier } from '@sword/billing';
-import { tenant } from '@sword/db';
-import { sendReceiptEmail } from '@sword/email';
+import { formatKwd, getPaymentProvider, planForTier } from '@core/billing';
+import { tenant } from '@core/db';
+import { sendReceiptEmail } from '@core/email';
 import { NextResponse } from 'next/server';
 
 // node runtime: the provider uses node:crypto for signature verification and the

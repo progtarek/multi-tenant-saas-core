@@ -1,5 +1,5 @@
 /*
- * Shared design tokens for @sword/ui (Tailwind CSS v4, CSS-first config).
+ * Shared design tokens for @core/ui (Tailwind CSS v4, CSS-first config).
  * Apps import this from their own globals.css. RTL-friendly by design:
  * components should use CSS logical properties + Tailwind logical utilities (Phase 3).
  */

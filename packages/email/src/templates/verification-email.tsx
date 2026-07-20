@@ -6,14 +6,14 @@ const STRINGS = {
   en: {
     preview: 'Verify your email address',
     heading: 'Verify your email',
-    body: 'Confirm your email address to finish setting up your Sword account.',
+    body: 'Confirm your email address to finish setting up your SaaS Core account.',
     cta: 'Verify email',
     ignore: "If you didn't create an account, you can safely ignore this email.",
   },
   ar: {
     preview: 'تأكيد بريدك الإلكتروني',
     heading: 'تأكيد بريدك الإلكتروني',
-    body: 'أكِّد عنوان بريدك الإلكتروني لإكمال إعداد حسابك في Sword.',
+    body: 'أكِّد عنوان بريدك الإلكتروني لإكمال إعداد حسابك في SaaS Core.',
     cta: 'تأكيد البريد الإلكتروني',
     ignore: 'إذا لم تُنشئ حسابًا، يمكنك تجاهل هذه الرسالة بأمان.',
   },

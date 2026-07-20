@@ -1,5 +1,5 @@
 {
-  "name": "@sword/billing",
+  "name": "@core/billing",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@sword/config": "workspace:*",
+    "@core/config": "workspace:*",
     "@types/node": "^22",
     "typescript": "^5.9.3",
     "vitest": "^4.1.7"

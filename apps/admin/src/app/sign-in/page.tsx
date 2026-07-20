@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input } from '@sword/ui';
+import { Button, Input } from '@core/ui';
 import { type FormEvent, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 
@@ -32,7 +32,7 @@ export default function AdminSignIn() {
     <div className="flex min-h-screen items-center justify-center p-6">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4">
         <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-bold">Sword Admin</h1>
+          <h1 className="text-2xl font-bold">SaaS Core Admin</h1>
           <p className="text-muted-foreground text-sm">Platform super-admin</p>
         </div>
         <Input

@@ -19,10 +19,10 @@ Deviations / notes (see `decisions/0001`):
 - Shared env composition is minimal (defaults only); DB/auth env arrives in Phase 2.
 
 Shipped (2026-06-19):
-- GitHub: https://github.com/progtarek/sword (private, `main`).
+- GitHub: https://github.com/progtarek/multi-tenant-saas-core (private, `main`).
 - Vercel (each app = its own project, Root Directory = the app, deployed from monorepo root):
-  - web → https://sword-web.vercel.app
-  - admin → https://sword-admin-seven.vercel.app (the `sword-admin` auto-alias was globally taken, so Vercel assigned `-seven`).
+  - web → https://saas-core-web.vercel.app
+  - admin → https://saas-core-admin.vercel.app (the `saas-core-admin` auto-alias was globally taken, so Vercel assigned `-seven`).
 - Both verified live: `GET /` → 200, `GET /api/health` → `{"status":"ok",...}`.
 
 ## Phase 2 — DB + Better Auth core (incl. configurable 2FA) ✅
@@ -97,7 +97,7 @@ Delivered (`apps/web (app)`):
 - Server actions (`lib/org-admin-actions.ts`) — permission-enforced (org plugin + `hasPermission`), audit-recorded via the DAL. (app) nav + bilingual en/ar + loading/error states.
 
 ## Phase 8 — Super Admin app (`apps/admin`) ✅
-Completed 2026-06-19. Verified: typecheck 6/6, lint 3/3, test 3/3, build 2/2; runtime — admin dashboard renders, non-admin blocked, suspending an org blocks its members on web; live (https://sword-admin-seven.vercel.app).
+Completed 2026-06-19. Verified: typecheck 6/6, lint 3/3, test 3/3, build 2/2; runtime — admin dashboard renders, non-admin blocked, suspending an org blocks its members on web; live (https://saas-core-admin.vercel.app).
 
 Delivered:
 - `apps/admin` — Better Auth + **admin-role gate** (non-admins → "Not authorized"); connects as the **owner** role (cross-tenant, bypasses RLS) via `ADMIN_DATABASE_URL`/`ADMIN_BETTER_AUTH_URL` overrides.
@@ -124,7 +124,7 @@ Delivered:
 Completed 2026-06-19. Verified: typecheck 7/7, lint 3/3, test (billing money/tier unit suite + db isolation 4/4), build 2/2; subscription table + RLS verified directly (app_user SELECT under RLS, deny-by-default insert); billing route loads at runtime (en/ar).
 
 Delivered:
-- **`@sword/billing` package** — the provider-agnostic seam:
+- **`@core/billing` package** — the provider-agnostic seam:
   - `money.ts`: integer **fils** model (KWD, 3 decimals) — `formatFils`/`formatKwd`/`kwdToFils`, never floats.
   - `plans.ts`: flat per-org tiers (free/team/business) priced in fils, member caps, `canAddMember` tier-limit fn.
   - `provider.ts`: `PaymentProvider` interface (`createCheckout`/`cancelSubscription`/`handleWebhook`) + no-op `stubPaymentProvider` + `getPaymentProvider()`. MyFatoorah implements this in Phase 11.

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input } from '@sword/ui';
+import { Button, Input } from '@core/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { createBlogPostAction, updateBlogPostAction } from '@/lib/blog-actions';

@@ -1,7 +1,7 @@
 'use server';
 
-import { auth, onboardingMode } from '@sword/auth';
-import { db, schema, tenant } from '@sword/db';
+import { auth, onboardingMode } from '@core/auth';
+import { db, schema, tenant } from '@core/db';
 import { headers } from 'next/headers';
 
 export async function createOrganizationAction(

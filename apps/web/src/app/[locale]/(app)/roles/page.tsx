@@ -1,4 +1,4 @@
-import { auth, getActiveOrganizationId, hasPermission, statement } from '@sword/auth';
+import { auth, getActiveOrganizationId, hasPermission, statement } from '@core/auth';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { RolesManager } from '@/components/roles-manager';

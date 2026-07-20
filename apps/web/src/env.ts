@@ -1,4 +1,4 @@
-import { sharedClientEnv, sharedRuntimeEnv, sharedServerEnv } from '@sword/config/env';
+import { sharedClientEnv, sharedRuntimeEnv, sharedServerEnv } from '@core/config/env';
 import { createEnv } from '@t3-oss/env-nextjs';
 
 /** Type-safe environment for apps/web. Extend in Phase 2 (DB/auth secrets). */

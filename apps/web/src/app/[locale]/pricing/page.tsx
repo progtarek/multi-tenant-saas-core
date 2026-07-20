@@ -1,5 +1,5 @@
-import { Link } from '@sword/i18n';
-import { Button } from '@sword/ui';
+import { Link } from '@core/i18n';
+import { Button } from '@core/ui';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 const TIERS = ['free', 'team', 'business'] as const;

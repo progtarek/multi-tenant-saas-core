@@ -1,5 +1,5 @@
-import { getDirection, routing, type Locale } from '@sword/i18n';
-import { themeScript } from '@sword/ui';
+import { getDirection, routing, type Locale } from '@core/i18n';
+import { themeScript } from '@core/ui';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
-  title: 'Sword',
+  title: 'SaaS Core',
   description: 'Multi-tenant SaaS core — tenant-facing app.',
 };
 

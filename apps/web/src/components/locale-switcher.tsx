@@ -1,6 +1,6 @@
 'use client';
 
-import { routing, usePathname, useRouter } from '@sword/i18n';
+import { routing, usePathname, useRouter } from '@core/i18n';
 import { useLocale } from 'next-intl';
 import { useTransition } from 'react';
 

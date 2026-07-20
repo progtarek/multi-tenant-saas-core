@@ -1,4 +1,4 @@
-import { routing } from '@sword/i18n';
+import { routing } from '@core/i18n';
 import createMiddleware from 'next-intl/middleware';
 
 // Locale routing (redirect `/` → `/<locale>`, negotiate, etc.).

@@ -2,7 +2,7 @@
  * Theme (light/dark/system) helpers shared by all apps. The dark palette lives in
  * theme.css under `.dark`; this module just toggles that class + persists the choice.
  */
-export const THEME_COOKIE = 'sword-theme';
+export const THEME_COOKIE = 'saas-core-theme';
 
 export type Theme = 'light' | 'dark' | 'system';
 

@@ -1,4 +1,4 @@
-# Sword — Multi-Tenant B2B SaaS Core
+# Multi-Tenant B2B SaaS Core
 
 Reusable, **domain-agnostic** multi-tenant SaaS core. No product/domain features — this is the platform.
 
@@ -23,10 +23,10 @@ apps/web      apps/admin
 packages/config   (tsconfig base/nextjs, eslint base + eslint-next, T3 env fragments)
 packages/ui       (Shadcn components, shared Tailwind v4 theme)
 ```
-- Package scope `@sword/*`. Internal packages ship as **source** (no build step); apps transpile them via `transpilePackages`.
+- Package scope `@core/*`. Internal packages ship as **source** (no build step); apps transpile them via `transpilePackages`.
 
 ## Conventions (honor everywhere)
-- Type-safe env via T3 Env (`apps/*/src/env.ts`, shared fragments in `@sword/config/env`).
+- Type-safe env via T3 Env (`apps/*/src/env.ts`, shared fragments in `@core/config/env`).
 - **Tenancy:** every tenant query goes through the data-access layer (DAL); the DAL is the **only** module importing the raw DB client. Resolve active org + permissions **server-side** from the session — never trust client input (IDOR). (Phase 5.)
 - **Money:** always integer **fils** (KWD, 3 decimals) + explicit currency. Never floats.
 - **Audit:** append-only who/what/when, wired at the DAL. (Phase 5.)
@@ -42,4 +42,4 @@ packages/ui       (Shadcn components, shared Tailwind v4 theme)
 ## Working agreements
 - Session transcripts auto-save to `docs/history/` (Stop + SessionEnd hook in `.claude/`). Everything stays local.
 - Build in roadmap phase order; don't jump ahead.
-- Any Ixartz boilerplate reference app (Clerk) lives in the parent `sword/` workspace, **outside this repo** — reference only, never part of this monorepo.
+- Any Ixartz boilerplate reference app (Clerk) lives in the parent `saas-core/` workspace, **outside this repo** — reference only, never part of this monorepo.

@@ -20,16 +20,16 @@ importers:
 
   apps/admin:
     dependencies:
-      '@sword/auth':
+      '@core/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@sword/db':
+      '@core/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@sword/ui':
+      '@core/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@t3-oss/env-nextjs':
@@ -105,25 +105,25 @@ importers:
 
   apps/web:
     dependencies:
-      '@sword/auth':
+      '@core/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@sword/billing':
+      '@core/billing':
         specifier: workspace:*
         version: link:../../packages/billing
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@sword/db':
+      '@core/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@sword/email':
+      '@core/email':
         specifier: workspace:*
         version: link:../../packages/email
-      '@sword/i18n':
+      '@core/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@sword/ui':
+      '@core/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@t3-oss/env-nextjs':
@@ -181,17 +181,17 @@ importers:
 
   packages/auth:
     dependencies:
-      '@sword/db':
+      '@core/db':
         specifier: workspace:*
         version: link:../db
-      '@sword/email':
+      '@core/email':
         specifier: workspace:*
         version: link:../email
       better-auth:
         specifier: ^1.2.0
         version: 1.6.19(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@types/pg@8.20.0)(kysely@0.29.2)(pg@8.21.0))(next@16.2.9(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(pg@8.21.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(vitest@4.1.9(@types/node@22.19.21)(vite@8.0.16(@types/node@22.19.21)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))
     devDependencies:
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../config
       '@types/react':
@@ -206,7 +206,7 @@ importers:
 
   packages/billing:
     devDependencies:
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -256,7 +256,7 @@ importers:
         specifier: ^8.21.0
         version: 8.21.0
     devDependencies:
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../config
       '@types/pg':
@@ -287,7 +287,7 @@ importers:
         specifier: ^6.14.0
         version: 6.14.0(@react-email/render@2.0.9(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
     devDependencies:
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../config
       '@types/react':
@@ -321,7 +321,7 @@ importers:
         specifier: ^19
         version: 19.2.7
     devDependencies:
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../config
       typescript:
@@ -355,7 +355,7 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
-      '@sword/config':
+      '@core/config':
         specifier: workspace:*
         version: link:../config
       '@types/react':

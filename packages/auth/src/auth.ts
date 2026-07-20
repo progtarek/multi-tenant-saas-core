@@ -1,5 +1,5 @@
-import { db, firstOrganizationIdForUser } from '@sword/db';
-import { sendInvitationEmail, sendVerificationEmail } from '@sword/email';
+import { db, firstOrganizationIdForUser } from '@core/db';
+import { sendInvitationEmail, sendVerificationEmail } from '@core/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, organization, twoFactor } from 'better-auth/plugins';
@@ -12,10 +12,10 @@ const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
  * Better Auth server instance (self-hosted, free).
  * Plugins: organization (orgs/members/invitations/roles), admin (platform
  * super-admin), twoFactor (TOTP). Custom per-org roles via Dynamic Access
- * Control land in Phase 5. Email (verification + invitations) via @sword/email.
+ * Control land in Phase 5. Email (verification + invitations) via @core/email.
  */
 export const auth = betterAuth({
-  appName: 'Sword',
+  appName: 'SaaS Core',
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [

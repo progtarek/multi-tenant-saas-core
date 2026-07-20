@@ -4,7 +4,7 @@ type Locale = 'en' | 'ar';
 
 const STRINGS = {
   en: {
-    preview: 'Your Sword payment receipt',
+    preview: 'Your SaaS Core payment receipt',
     heading: 'Payment received',
     body: 'Thank you — your payment for {org} has been received.',
     plan: 'Plan',
@@ -13,7 +13,7 @@ const STRINGS = {
     footer: 'This is your receipt. No action is needed.',
   },
   ar: {
-    preview: 'إيصال الدفع الخاص بك من Sword',
+    preview: 'إيصال الدفع الخاص بك من SaaS Core',
     heading: 'تم استلام الدفعة',
     body: 'شكرًا لك — تم استلام دفعتك الخاصة بـ {org}.',
     plan: 'الخطة',
@@ -24,8 +24,8 @@ const STRINGS = {
 } as const;
 
 export const receiptSubject: Record<Locale, string> = {
-  en: 'Your Sword payment receipt',
-  ar: 'إيصال الدفع من Sword',
+  en: 'Your SaaS Core payment receipt',
+  ar: 'إيصال الدفع من SaaS Core',
 };
 
 function fill(template: string, vars: Record<string, string>): string {

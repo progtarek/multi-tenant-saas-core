@@ -1,7 +1,7 @@
 'use server';
 
-import { auth, hasPermission } from '@sword/auth';
-import { tenant } from '@sword/db';
+import { auth, hasPermission } from '@core/auth';
+import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { assertSeatAvailable } from '@/lib/billing';
 

@@ -1,5 +1,5 @@
-import { blogDb } from '@sword/db';
-import { routing } from '@sword/i18n';
+import { blogDb } from '@core/db';
+import { routing } from '@core/i18n';
 import type { MetadataRoute } from 'next';
 
 const BASE = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';

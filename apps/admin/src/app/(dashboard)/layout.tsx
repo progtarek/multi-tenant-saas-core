@@ -1,4 +1,4 @@
-import { auth } from '@sword/auth';
+import { auth } from '@core/auth';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <header className="flex items-center justify-between border-b px-6 py-3">
         <nav className="flex items-center gap-4 text-sm">
           <Link href="/" className="font-semibold">
-            Sword Admin
+            SaaS Core Admin
           </Link>
           <Link href="/blog" className="text-muted-foreground hover:text-foreground">
             Blog

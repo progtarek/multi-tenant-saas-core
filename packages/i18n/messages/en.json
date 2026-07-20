@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Sword",
+    "appName": "SaaS Core",
     "signIn": "Sign in",
     "signUp": "Sign up",
     "signOut": "Sign out",
@@ -11,7 +11,7 @@
     "localeName": "English"
   },
   "home": {
-    "title": "Sword",
+    "title": "SaaS Core",
     "subtitle": "Multi-tenant SaaS core — internationalization & RTL foundation.",
     "getStarted": "Get started"
   },

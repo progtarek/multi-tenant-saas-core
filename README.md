@@ -1,17 +1,17 @@
-# Sword — Multi-Tenant B2B SaaS Core
+# Multi-Tenant B2B SaaS Core
 
 A reusable, **domain-agnostic** multi-tenant B2B SaaS foundation — the platform layer (auth, tenancy, billing, i18n) with **no product features baked in**. Built fresh per [`saas-roadmap.md`](saas-roadmap.md); all 11 phases complete.
 
 ## Live
 
-- **web** (tenant-facing) → https://sword-web.vercel.app
-- **admin** (super-admin) → https://sword-admin-seven.vercel.app
+- **web** (tenant-facing) → https://saas-core-web.vercel.app
+- **admin** (super-admin) → https://saas-core-admin.vercel.app
 
 Each app is its own Vercel project (Root Directory = the app); deploys build from the monorepo root.
 
 ## Stack
 
-- **Monorepo** — Turborepo + pnpm workspaces, Node 22, `@sword/*` scope. Internal packages ship as source and are transpiled by each app.
+- **Monorepo** — Turborepo + pnpm workspaces, Node 22, `@core/*` scope. Internal packages ship as source and are transpiled by each app.
 - **Framework** — Next.js 16 (App Router, Turbopack), React 19, **TypeScript strict** (`noUncheckedIndexedAccess`).
 - **Auth** — [Better Auth](https://better-auth.com) (self-hosted): organization + admin + twoFactor plugins, Dynamic Access Control.
 - **DB/ORM** — Postgres + Drizzle (provider-agnostic `pg` driver; Neon today). Migrations via drizzle-kit + `@better-auth/cli`.
@@ -52,7 +52,7 @@ packages/
 ```bash
 pnpm install
 cp .env.example .env        # fill in (DB, Better Auth, Resend, optional MyFatoorah)
-pnpm --filter @sword/db db:migrate
+pnpm --filter @core/db db:migrate
 pnpm dev                    # all apps
 ```
 

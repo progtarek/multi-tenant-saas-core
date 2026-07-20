@@ -1,8 +1,8 @@
 'use server';
 
-import { getActiveOrganizationId, hasPermission } from '@sword/auth';
-import { getPaymentProvider, type PlanTier } from '@sword/billing';
-import { tenant } from '@sword/db';
+import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { getPaymentProvider, type PlanTier } from '@core/billing';
+import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 

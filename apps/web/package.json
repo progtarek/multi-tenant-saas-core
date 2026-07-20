@@ -1,5 +1,5 @@
 {
-  "name": "@sword/web",
+  "name": "@core/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,13 +12,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sword/auth": "workspace:*",
-    "@sword/billing": "workspace:*",
-    "@sword/config": "workspace:*",
-    "@sword/db": "workspace:*",
-    "@sword/email": "workspace:*",
-    "@sword/i18n": "workspace:*",
-    "@sword/ui": "workspace:*",
+    "@core/auth": "workspace:*",
+    "@core/billing": "workspace:*",
+    "@core/config": "workspace:*",
+    "@core/db": "workspace:*",
+    "@core/email": "workspace:*",
+    "@core/i18n": "workspace:*",
+    "@core/ui": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.11",
     "better-auth": "^1.2.0",
     "next": "^16.2.6",

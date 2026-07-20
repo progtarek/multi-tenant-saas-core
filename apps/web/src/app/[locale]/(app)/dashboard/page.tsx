@@ -1,6 +1,6 @@
-import { auth, getActiveOrganizationId } from '@sword/auth';
-import { Link } from '@sword/i18n';
-import { Button } from '@sword/ui';
+import { auth, getActiveOrganizationId } from '@core/auth';
+import { Link } from '@core/i18n';
+import { Button } from '@core/ui';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CreateOrgForm } from '@/components/create-org-form';

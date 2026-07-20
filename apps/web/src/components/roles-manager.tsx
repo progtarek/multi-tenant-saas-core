@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from '@sword/i18n';
-import { Button, Input } from '@sword/ui';
+import { useRouter } from '@core/i18n';
+import { Button, Input } from '@core/ui';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState, useTransition } from 'react';
 import { createRoleAction, deleteRoleAction } from '@/lib/org-admin-actions';

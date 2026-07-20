@@ -1,4 +1,4 @@
-import { hasBlogPermission } from '@sword/auth';
+import { hasBlogPermission } from '@core/auth';
 import { headers } from 'next/headers';
 import { BlogPostForm } from '@/components/blog-post-form';
 

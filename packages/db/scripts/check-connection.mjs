@@ -1,7 +1,7 @@
 import pg from 'pg';
 
 // Quick connectivity probe against DATABASE_URL (pooled endpoint).
-// Run via: pnpm --filter @sword/db db:check
+// Run via: pnpm --filter @core/db db:check
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 try {
   const { rows } = await pool.query('select current_database() as db, version() as version');

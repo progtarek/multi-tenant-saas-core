@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@sword/ui';
+import { Button } from '@core/ui';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { setSuspendedAction } from '@/lib/admin-actions';

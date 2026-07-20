@@ -6,22 +6,22 @@ const STRINGS = {
   en: {
     preview: 'You have been invited to a team',
     heading: 'Join {org}',
-    body: '{inviter} invited you to join {org} on Sword.',
+    body: '{inviter} invited you to join {org} on SaaS Core.',
     cta: 'Accept invitation',
     ignore: "If you weren't expecting this invitation, you can ignore this email.",
   },
   ar: {
     preview: 'لقد تمت دعوتك إلى فريق',
     heading: 'انضم إلى {org}',
-    body: 'دعاك {inviter} للانضمام إلى {org} على Sword.',
+    body: 'دعاك {inviter} للانضمام إلى {org} على SaaS Core.',
     cta: 'قبول الدعوة',
     ignore: 'إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذه الرسالة.',
   },
 } as const;
 
 export const invitationSubject: Record<Locale, string> = {
-  en: "You're invited to join a team on Sword",
-  ar: 'تمت دعوتك للانضمام إلى فريق على Sword',
+  en: "You're invited to join a team on SaaS Core",
+  ar: 'تمت دعوتك للانضمام إلى فريق على SaaS Core',
 };
 
 function fill(template: string, vars: Record<string, string>): string {

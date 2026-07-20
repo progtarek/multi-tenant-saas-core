@@ -1,4 +1,4 @@
-import { adminDb } from '@sword/db';
+import { adminDb } from '@core/db';
 import { OrgTable } from '@/components/org-table';
 
 function Metric({ label, value }: { label: string; value: number }) {

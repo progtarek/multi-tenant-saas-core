@@ -1,6 +1,6 @@
 'use client';
 
-import { THEME_COOKIE, applyTheme, type Theme } from '@sword/ui';
+import { THEME_COOKIE, applyTheme, type Theme } from '@core/ui';
 import { useEffect, useState } from 'react';
 
 const OPTIONS: { value: Theme; label: string }[] = [

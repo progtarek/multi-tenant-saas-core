@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from '@sword/i18n';
-import { Button } from '@sword/ui';
+import { useRouter } from '@core/i18n';
+import { Button } from '@core/ui';
 import { useTranslations } from 'next-intl';
 import { authClient } from '@/lib/auth-client';
 

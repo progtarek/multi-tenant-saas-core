@@ -1,6 +1,6 @@
-import { auth } from '@sword/auth';
-import { canAddMember, entitledTier, planForTier, type Plan, type PlanTier } from '@sword/billing';
-import { tenant } from '@sword/db';
+import { auth } from '@core/auth';
+import { canAddMember, entitledTier, planForTier, type Plan, type PlanTier } from '@core/billing';
+import { tenant } from '@core/db';
 
 export interface OrgPlan {
   /** Nominal tier on record (for display). */

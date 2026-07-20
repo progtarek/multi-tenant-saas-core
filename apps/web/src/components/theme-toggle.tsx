@@ -1,6 +1,6 @@
 'use client';
 
-import { THEME_COOKIE, applyTheme, type Theme } from '@sword/ui';
+import { THEME_COOKIE, applyTheme, type Theme } from '@core/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 

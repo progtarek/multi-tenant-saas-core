@@ -1,4 +1,4 @@
-import { pool } from '@sword/db';
+import { pool } from '@core/db';
 import { auth } from '../src/auth';
 
 /**
@@ -6,7 +6,7 @@ import { auth } from '../src/auth';
  * Idempotent: creates the user if missing, then ensures role=admin + verified.
  * Credentials come from env (ADMIN_EMAIL / ADMIN_PASSWORD) — never hard-coded.
  *
- * Run: pnpm --filter @sword/auth seed:admin   (with env loaded)
+ * Run: pnpm --filter @core/auth seed:admin   (with env loaded)
  */
 const email = process.env.ADMIN_EMAIL;
 const password = process.env.ADMIN_PASSWORD;

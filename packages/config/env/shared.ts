@@ -10,7 +10,7 @@ import { z } from 'zod';
 export const sharedServerEnv = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // MyFatoorah billing (Phase 11) — all-or-nothing; when unset the payment provider
-  // resolves to the inert stub. Read directly by `@sword/billing` at runtime.
+  // resolves to the inert stub. Read directly by `@core/billing` at runtime.
   MYFATOORAH_API_KEY: z.string().optional(),
   MYFATOORAH_BASE_URL: z.string().url().optional(),
   MYFATOORAH_WEBHOOK_SECRET: z.string().optional(),

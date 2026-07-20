@@ -1,5 +1,5 @@
-import { blogDb } from '@sword/db';
-import { Link, type Locale } from '@sword/i18n';
+import { blogDb } from '@core/db';
+import { Link, type Locale } from '@core/i18n';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';

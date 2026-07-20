@@ -1,6 +1,6 @@
 'use client';
 
-import { Link, useRouter } from '@sword/i18n';
+import { Link, useRouter } from '@core/i18n';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { authClient } from '@/lib/auth-client';

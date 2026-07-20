@@ -4,8 +4,8 @@ import tseslint from 'typescript-eslint';
 
 /**
  * Shared flat ESLint base for the monorepo (framework-agnostic).
- * Apps/packages extend this via `import base from '@sword/config/eslint'`.
- * App packages additionally spread `@sword/config/eslint-next`.
+ * Apps/packages extend this via `import base from '@core/config/eslint'`.
+ * App packages additionally spread `@core/config/eslint-next`.
  * Non-type-aware (recommended) rules only — fast and dependency-light for the CI smoke gate.
  */
 export default tseslint.config(

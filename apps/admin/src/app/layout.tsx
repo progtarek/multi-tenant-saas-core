@@ -1,10 +1,10 @@
-import { themeScript } from '@sword/ui';
+import { themeScript } from '@core/ui';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Sword · Admin',
+  title: 'SaaS Core · Admin',
   description: 'Multi-tenant SaaS core — super-admin dashboard.',
 };
 

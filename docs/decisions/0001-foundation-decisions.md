@@ -9,7 +9,7 @@ The repo already contained `__portal/` — the Ixartz SaaS Boilerplate (Next 16 
 1. **Build base = fresh per roadmap.** New Turborepo from scratch at the repo root; `__portal/` kept as reference only (gitignored, never modified). _[user-confirmed]_
 2. **Auth = Better Auth** (self-hosted, free; organization + admin + twoFactor). Not Clerk, not next-auth. _[user-confirmed]_
 3. **Tailwind v4 (CSS-first)** to match the machine ecosystem (versions mined from `__portal`). Shared theme lives in `packages/ui/src/theme.css`; no JS preset in `packages/config`. Supersedes the roadmap's "tailwind preset in packages/config" wording.
-4. **Tooling:** pnpm 9.15 via corepack (root `packageManager` field — required because a parent `~/package.json` pins yarn); turbo 2; package scope `@sword/*`; Node 22 (`.nvmrc`). Internal packages ship as source (transpiled by apps), no build step.
+4. **Tooling:** pnpm 9.15 via corepack (root `packageManager` field — required because a parent `~/package.json` pins yarn); turbo 2; package scope `@core/*`; Node 22 (`.nvmrc`). Internal packages ship as source (transpiled by apps), no build step.
 
 ## Consequences / Status
 - Phase 1 implemented and verified green (typecheck/lint/test/build).

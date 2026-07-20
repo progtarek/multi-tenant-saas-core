@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@sword/ui';
+import { Button } from '@core/ui';
 import { authClient } from '@/lib/auth-client';
 
 export function AdminSignOut() {

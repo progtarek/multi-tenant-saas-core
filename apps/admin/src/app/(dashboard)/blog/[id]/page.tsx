@@ -1,5 +1,5 @@
-import { hasBlogPermission } from '@sword/auth';
-import { blogDb } from '@sword/db';
+import { hasBlogPermission } from '@core/auth';
+import { blogDb } from '@core/db';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { BlogPostForm } from '@/components/blog-post-form';

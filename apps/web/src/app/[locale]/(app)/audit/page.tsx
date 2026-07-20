@@ -1,5 +1,5 @@
-import { getActiveOrganizationId, hasPermission } from '@sword/auth';
-import { tenant } from '@sword/db';
+import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 

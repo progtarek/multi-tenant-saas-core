@@ -1,5 +1,5 @@
-import { auth, getActiveOrganizationId } from '@sword/auth';
-import { tenant } from '@sword/db';
+import { auth, getActiveOrganizationId } from '@core/auth';
+import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';

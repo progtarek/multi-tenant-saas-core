@@ -1,5 +1,5 @@
-import { deploymentTwoFactorPolicy, getActiveOrganizationId, hasPermission } from '@sword/auth';
-import { tenant } from '@sword/db';
+import { deploymentTwoFactorPolicy, getActiveOrganizationId, hasPermission } from '@core/auth';
+import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SecuritySettings } from '@/components/security-settings';
