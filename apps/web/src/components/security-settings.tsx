@@ -29,7 +29,7 @@ export function SecuritySettings({
 
   return (
     <div className="max-w-md space-y-3">
-      <h1 className="text-xl font-semibold">{t('twoFactorTitle')}</h1>
+      <h2 className="text-xl font-semibold">{t('twoFactorTitle')}</h2>
       <p className="text-muted-foreground text-sm">{t('twoFactorDesc')}</p>
       <select
         className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"

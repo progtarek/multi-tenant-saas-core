@@ -1,4 +1,6 @@
+import { tenant } from '@core/db';
 import { auth } from './auth';
+import { twoFactorPending } from './policy';
 
 /**
  * Active organization id — resolved SERVER-SIDE from the session.
@@ -23,6 +25,21 @@ export async function hasPermission(
   } catch {
     return false;
   }
+}
+
+/**
+ * True when the caller must enrol in TOTP before acting: the active org's effective 2FA
+ * policy is `required` and they have not. Server actions call this themselves, because
+ * the app layout that shows the enrolment screen does not guard them.
+ */
+export async function twoFactorBlocked(headers: Headers): Promise<boolean> {
+  const session = await auth.api.getSession({ headers });
+  if (!session) return true;
+  const orgId = session.session.activeOrganizationId;
+  const settings = orgId
+    ? await tenant({ organizationId: orgId, userId: session.user.id }).getSettings()
+    : null;
+  return twoFactorPending(session.user, settings?.twoFactorEnforcement);
 }
 
 export type BlogAction = 'create' | 'update' | 'delete' | 'publish';

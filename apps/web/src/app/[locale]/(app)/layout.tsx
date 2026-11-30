@@ -1,4 +1,4 @@
-import { auth, getActiveOrganizationId } from '@core/auth';
+import { auth, getActiveOrganizationId, twoFactorPending } from '@core/auth';
 import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -8,6 +8,7 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { SidebarNav } from '@/components/sidebar-nav';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SignOutButton } from '@/components/sign-out-button';
+import { TwoFactorSetup } from '@/components/two-factor-setup';
 import { WorkspaceMenu } from '@/components/workspace-menu';
 
 export default async function AppLayout({
@@ -26,18 +27,34 @@ export default async function AppLayout({
   }
   const orgs = (await auth.api.listOrganizations({ headers: h })) ?? [];
   const activeOrgId = await getActiveOrganizationId(h);
-  if (activeOrgId) {
-    const settings = await tenant({ organizationId: activeOrgId, userId: session.user.id }).getSettings();
-    if (settings?.suspended) {
-      const ts = await getTranslations('app');
-      return (
-        <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
-          <h1 className="text-xl font-semibold">{ts('suspendedTitle')}</h1>
-          <p className="text-muted-foreground text-sm">{ts('suspendedBody')}</p>
-          <SignOutButton />
+  const settings = activeOrgId
+    ? await tenant({ organizationId: activeOrgId, userId: session.user.id }).getSettings()
+    : null;
+  if (settings?.suspended) {
+    const ts = await getTranslations('app');
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+        <h1 className="text-xl font-semibold">{ts('suspendedTitle')}</h1>
+        <p className="text-muted-foreground text-sm">{ts('suspendedBody')}</p>
+        <SignOutButton />
+      </div>
+    );
+  }
+  // Policy `required` (org override, else deployment default): enrol in TOTP before anything else.
+  // A layout is not re-rendered on client-side navigation, so a tab that was already open
+  // when the policy changed keeps its pages until the next full load (actions are blocked).
+  if (twoFactorPending(session.user, settings?.twoFactorEnforcement)) {
+    const ts = await getTranslations('settings');
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+        <h1 className="text-xl font-semibold">{ts('twoFactorRequiredTitle')}</h1>
+        <p className="text-muted-foreground text-sm">{ts('twoFactorRequiredBody')}</p>
+        <div className="w-full max-w-sm">
+          <TwoFactorSetup enabled={false} />
         </div>
-      );
-    }
+        <SignOutButton />
+      </div>
+    );
   }
   const tn = await getTranslations('nav');
   const navItems = [
