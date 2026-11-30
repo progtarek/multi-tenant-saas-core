@@ -3,7 +3,6 @@
 import { auth, hasPermission } from '@core/auth';
 import { tenant } from '@core/db';
 import { headers } from 'next/headers';
-import { assertSeatAvailable } from '@/lib/billing';
 
 type Result = { ok?: boolean; error?: string };
 
@@ -28,8 +27,7 @@ export async function inviteMemberAction(email: string, role: string): Promise<R
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
   try {
-    // Tier-limit seam: block once the org reaches its plan's seat cap.
-    await assertSeatAvailable(h, orgId, session.user.id);
+    // The plan's seat cap and suspension are enforced in the auth hooks (@core/auth).
     await auth.api.createInvitation({ headers: h, body: { email, role: role as 'member' } });
     await audit(orgId, session.user.id, 'member.invited', 'invitation', { email, role });
     return { ok: true };

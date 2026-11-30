@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, sql } from 'drizzle-orm';
 import { db } from '../client';
-import { member, organization, user } from '../schema/auth';
-import { auditLog, organizationSettings } from '../schema/app';
+import { invitation, member, organization, user } from '../schema/auth';
+import { auditLog, orgCreationRequest, organizationSettings } from '../schema/app';
 import { billingEvent, subscription } from '../schema/billing';
 
 export interface TenantContext {
@@ -38,6 +38,30 @@ export async function firstOrganizationIdForUser(userId: string): Promise<string
     .orderBy(asc(member.createdAt))
     .limit(1);
   return rows[0]?.organizationId ?? null;
+}
+
+/** Seats in use = members + unexpired pending invitations (auth tables, no RLS). */
+export async function seatsUsed(organizationId: string): Promise<number> {
+  const [members] = await db
+    .select({ n: count() })
+    .from(member)
+    .where(eq(member.organizationId, organizationId));
+  const [pending] = await db
+    .select({ n: count() })
+    .from(invitation)
+    .where(
+      and(
+        eq(invitation.organizationId, organizationId),
+        eq(invitation.status, 'pending'),
+        gt(invitation.expiresAt, new Date()),
+      ),
+    );
+  return Number(members?.n ?? 0) + Number(pending?.n ?? 0);
+}
+
+/** Queue an org-creation request (invite-only-approval onboarding). Not org-scoped. */
+export async function requestOrganization(userId: string, requestedName: string): Promise<void> {
+  await db.insert(orgCreationRequest).values({ userId, requestedName });
 }
 
 export function tenant(ctx: TenantContext) {
@@ -200,11 +224,14 @@ export function tenant(ctx: TenantContext) {
               set: { tier: input.tier, ...common },
             });
         } else {
-          // Status-only change: keep the existing tier (default free if no row yet).
+          // Status-only change: keep the existing tier and paid period (free if no row yet).
           await tx
             .insert(subscription)
             .values({ organizationId: orgId, tier: 'free', ...common })
-            .onConflictDoUpdate({ target: subscription.organizationId, set: common });
+            .onConflictDoUpdate({
+              target: subscription.organizationId,
+              set: { status: common.status, updatedAt: common.updatedAt },
+            });
         }
         return { applied: true };
       });

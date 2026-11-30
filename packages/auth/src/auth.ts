@@ -1,12 +1,35 @@
-import { db, firstOrganizationIdForUser } from '@core/db';
+import { canAddMember, planForTier, resolveSubscription } from '@core/billing';
+import { db, firstOrganizationIdForUser, seatsUsed, tenant } from '@core/db';
 import { sendInvitationEmail, sendVerificationEmail } from '@core/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { admin, organization, twoFactor } from 'better-auth/plugins';
 import { adminAccess, adminRoles } from './admin-permissions';
 import { ac, roles } from './permissions';
 
 const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
+
+// Suspension and the plan's seat cap are enforced in Better Auth's organization hooks,
+// not in server actions, so calls made straight to /api/auth/organization/* cannot skip them.
+async function assertNotSuspended(organizationId: string): Promise<void> {
+  const settings = await tenant({ organizationId, userId: null }).getSettings();
+  if (settings?.suspended) {
+    throw new APIError('FORBIDDEN', { message: 'This organization is suspended' });
+  }
+}
+
+// Check-then-insert: two concurrent invites can overshoot the cap by one. Lock the
+// org row if that ever matters.
+async function assertSeatAvailable(organizationId: string): Promise<void> {
+  const sub = await tenant({ organizationId, userId: null }).getSubscription();
+  const { entitled } = resolveSubscription(sub);
+  if (!canAddMember(entitled, await seatsUsed(organizationId))) {
+    throw new APIError('FORBIDDEN', {
+      message: `Your ${entitled} plan allows up to ${planForTier(entitled).memberCap} members. Upgrade your plan to add more.`,
+    });
+  }
+}
 
 /**
  * Better Auth server instance (self-hosted, free).
@@ -65,6 +88,16 @@ export const auth = betterAuth({
       // The user who creates an organization is its owner (explicit, not relying on the default).
       creatorRole: 'owner',
       dynamicAccessControl: { enabled: true },
+      // Custom-role endpoints have no hooks, so a suspended org can still edit its roles.
+      organizationHooks: {
+        beforeCreateInvitation: async ({ organization }) => {
+          await assertNotSuspended(organization.id);
+          await assertSeatAvailable(organization.id);
+        },
+        beforeAcceptInvitation: ({ organization }) => assertNotSuspended(organization.id),
+        beforeAddMember: ({ organization }) => assertNotSuspended(organization.id),
+        beforeUpdateMemberRole: ({ organization }) => assertNotSuspended(organization.id),
+      },
       async sendInvitationEmail(data) {
         try {
           const { error } = await sendInvitationEmail({

@@ -17,4 +17,5 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE O
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO app_user;
 
 -- RLS still constrains app_user on the policy-protected tables (audit_log,
--- organization_settings); the broad grants above are the ceiling, RLS the floor.
+-- organization_settings, subscription, billing_event); the broad grants above are
+-- the ceiling, RLS the floor.

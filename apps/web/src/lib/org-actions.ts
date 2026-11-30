@@ -1,7 +1,7 @@
 'use server';
 
 import { auth, onboardingMode } from '@core/auth';
-import { db, schema, tenant } from '@core/db';
+import { requestOrganization, tenant } from '@core/db';
 import { headers } from 'next/headers';
 
 export async function createOrganizationAction(
@@ -20,9 +20,7 @@ export async function createOrganizationAction(
 
   // Pluggable onboarding: in approval mode we queue a request instead of creating.
   if (onboardingMode() === 'invite-only-approval') {
-    await db
-      .insert(schema.orgCreationRequest)
-      .values({ userId: session.user.id, requestedName: trimmed });
+    await requestOrganization(session.user.id, trimmed);
     return { pending: true };
   }
 

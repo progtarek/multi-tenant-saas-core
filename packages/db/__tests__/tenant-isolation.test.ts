@@ -3,6 +3,7 @@ import { pool } from '../src/client';
 import { tenant } from '../src/dal';
 
 const HAS_DB = Boolean(process.env.DATABASE_URL);
+if (!HAS_DB && process.env.CI) throw new Error('DATABASE_URL must be set in CI');
 if (!HAS_DB) {
   console.warn(
     '[tenant-isolation] DATABASE_URL not set — skipping. Set it in CI (e.g. a Neon test branch) to enforce the #1 risk.',
@@ -10,7 +11,7 @@ if (!HAS_DB) {
 }
 
 // Guards the #1 stated risk: a DAL bypass that leaks across organizations,
-// plus the RLS backstop once migration 0002 is applied.
+// plus the RLS backstop (FORCE ROW LEVEL SECURITY in the baseline migration).
 describe.skipIf(!HAS_DB)('cross-tenant isolation (DAL + RLS)', () => {
   const suffix = Date.now().toString(36);
   const orgX = `iso-x-${suffix}`;
@@ -56,15 +57,15 @@ describe.skipIf(!HAS_DB)('cross-tenant isolation (DAL + RLS)', () => {
     expect(rows.every((r) => r.organizationId === orgX)).toBe(true);
   });
 
-  // --- DB-layer (RLS) backstop — active only once FORCE RLS is applied (migration 0002) ---
+  // --- DB-layer (RLS) backstop: needs DATABASE_URL to be a NOBYPASSRLS role (app_user) ---
   it('RLS: a raw query without the org GUC returns 0 rows', async () => {
-    if (!rlsForced) return;
+    expect(rlsForced).toBe(true);
     const r = await pool.query('select id from audit_log where id = $1', [auditXId]);
     expect(r.rows.length).toBe(0);
   });
 
   it('RLS: append-only — UPDATE affects 0 rows even with the GUC set', async () => {
-    if (!rlsForced) return;
+    expect(rlsForced).toBe(true);
     const client = await pool.connect();
     try {
       await client.query('begin');

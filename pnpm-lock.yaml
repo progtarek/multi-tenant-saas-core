@@ -181,6 +181,9 @@ importers:
 
   packages/auth:
     dependencies:
+      '@core/billing':
+        specifier: workspace:*
+        version: link:../billing
       '@core/db':
         specifier: workspace:*
         version: link:../db
@@ -194,15 +197,24 @@ importers:
       '@core/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^22
+        version: 22.19.21
       '@types/react':
         specifier: ^19.2.15
         version: 19.2.17
+      dotenv:
+        specifier: ^16.4.7
+        version: 16.6.1
       tsx:
         specifier: ^4.19.2
         version: 4.22.4
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+      vitest:
+        specifier: ^4.1.7
+        version: 4.1.9(@types/node@22.19.21)(vite@8.0.16(@types/node@22.19.21)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/billing:
     devDependencies:
@@ -290,6 +302,9 @@ importers:
       '@core/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: ^22
+        version: 22.19.21
       '@types/react':
         specifier: ^19.2.15
         version: 19.2.17

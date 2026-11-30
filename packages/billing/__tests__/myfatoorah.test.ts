@@ -4,6 +4,7 @@ import {
   MyFatoorahProvider,
   mapTransactionStatus,
   parseWebhookBody,
+  signatureBase,
   verifyWebhookSignature,
 } from '../src/myfatoorah';
 
@@ -25,6 +26,37 @@ describe('verifyWebhookSignature', () => {
     expect(verifyWebhookSignature(body, sign(body, 'other'), SECRET)).toBe(false);
     expect(verifyWebhookSignature(body, undefined, SECRET)).toBe(false);
     expect(verifyWebhookSignature(body, 'not-base64-of-anything', SECRET)).toBe(false);
+  });
+});
+
+describe('signatureBase', () => {
+  // Sample payload and expected string from docs.myfatoorah.com/docs/transaction-data-model
+  it("builds MyFatoorah's documented string: sorted key=value pairs, null as empty", () => {
+    const data = {
+      InvoiceId: 586170,
+      InvoiceReference: '2021000184',
+      CreatedDate: '04032021211555',
+      CustomerReference: '12223444',
+      CustomerName: 'Test Webhook',
+      CustomerMobile: '96512345678',
+      CustomerEmail: 'test@mail.com',
+      TransactionStatus: 'SUCCESS',
+      PaymentMethod: 'KNET',
+      UserDefinedField: null,
+      ReferenceId: '106310001097',
+      TrackId: '04-03-2021_477336',
+      PaymentId: '100202106359084366',
+      AuthorizationId: 'B68413',
+      InvoiceValueInBaseCurrency: '456.75',
+      BaseCurrency: 'KWD',
+      InvoiceValueInDisplayCurreny: '456.75',
+      DisplayCurrency: 'KWD',
+      InvoiceValueInPayCurrency: '456.75',
+      PayCurrency: 'KWD',
+    };
+    expect(signatureBase(data)).toBe(
+      'AuthorizationId=B68413,BaseCurrency=KWD,CreatedDate=04032021211555,CustomerEmail=test@mail.com,CustomerMobile=96512345678,CustomerName=Test Webhook,CustomerReference=12223444,DisplayCurrency=KWD,InvoiceId=586170,InvoiceReference=2021000184,InvoiceValueInBaseCurrency=456.75,InvoiceValueInDisplayCurreny=456.75,InvoiceValueInPayCurrency=456.75,PayCurrency=KWD,PaymentId=100202106359084366,PaymentMethod=KNET,ReferenceId=106310001097,TrackId=04-03-2021_477336,TransactionStatus=SUCCESS,UserDefinedField=',
+    );
   });
 });
 
@@ -138,10 +170,10 @@ describe('MyFatoorahProvider', () => {
         UserDefinedField: 'business',
       },
     });
-    const ok = await provider.handleWebhook({
-      headers: { 'myfatoorah-signature': sign(body) },
-      body,
-    });
+    const signature = sign(
+      'CustomerReference=org_9,InvoiceId=77,TransactionStatus=SUCCESS,UserDefinedField=business',
+    );
+    const ok = await provider.handleWebhook({ headers: { 'myfatoorah-signature': signature }, body });
     expect(ok).toEqual({
       type: 'subscription.active',
       organizationId: 'org_9',
@@ -149,10 +181,10 @@ describe('MyFatoorahProvider', () => {
       tier: 'business',
     });
 
-    const bad = await provider.handleWebhook({
-      headers: { 'myfatoorah-signature': 'wrong' },
-      body,
-    });
-    expect(bad).toBeNull();
+    // A signature over the raw body (not the documented string) must be rejected.
+    for (const wrong of ['wrong', sign(body)]) {
+      const bad = await provider.handleWebhook({ headers: { 'myfatoorah-signature': wrong }, body });
+      expect(bad).toBeNull();
+    }
   });
 });

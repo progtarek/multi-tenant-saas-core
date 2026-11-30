@@ -139,6 +139,7 @@
     "status": {
       "active": "Active",
       "canceled": "Canceled",
+      "expired": "Expired",
       "past_due": "Past due"
     }
   },

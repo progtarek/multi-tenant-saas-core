@@ -6,6 +6,7 @@ import {
   formatKwd,
   kwdToFils,
   planForTier,
+  resolveSubscription,
 } from '../src/index';
 
 describe('money — integer fils, KWD (3 decimals)', () => {
@@ -48,5 +49,19 @@ describe('plans + tier-limit seam', () => {
     expect(canAddMember('team', 14)).toBe(true);
     expect(canAddMember('team', 15)).toBe(false);
     expect(canAddMember('business', 9999)).toBe(true);
+  });
+
+  it('entitles the paid tier only while the paid period runs', () => {
+    const now = new Date('2026-06-15T00:00:00Z');
+    const sub = (currentPeriodEnd: Date | null, status = 'active') => ({ tier: 'team', status, currentPeriodEnd });
+    expect(resolveSubscription(null, now)).toEqual({ tier: 'free', status: 'active', entitled: 'free' });
+    expect(resolveSubscription(sub(new Date('2026-07-01T00:00:00Z')), now).entitled).toBe('team');
+    expect(resolveSubscription(sub(new Date('2026-06-01T00:00:00Z')), now)).toEqual({
+      tier: 'team',
+      status: 'expired',
+      entitled: 'free',
+    });
+    expect(resolveSubscription(sub(null, 'canceled'), now).entitled).toBe('free');
+    expect(resolveSubscription(sub(null, 'past_due'), now).entitled).toBe('team');
   });
 });

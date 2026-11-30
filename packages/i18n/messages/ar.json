@@ -139,6 +139,7 @@
     "status": {
       "active": "نشط",
       "canceled": "ملغى",
+      "expired": "منتهي",
       "past_due": "متأخر السداد"
     }
   },

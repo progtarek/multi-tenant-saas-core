@@ -2,7 +2,7 @@ import { routing } from '@core/i18n';
 import createMiddleware from 'next-intl/middleware';
 
 // Locale routing (redirect `/` → `/<locale>`, negotiate, etc.).
-// Auth/permission guards will compose here in Phase 5.
+// Auth is not enforced here: the (app) layout, server actions and auth hooks do that.
 export default createMiddleware(routing);
 
 export const config = {
