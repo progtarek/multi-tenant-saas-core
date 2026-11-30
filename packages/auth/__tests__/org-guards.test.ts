@@ -1,4 +1,4 @@
-import { pool } from '@core/db';
+import { pool, tenant } from '@core/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { auth } from '../src/auth';
 
@@ -60,5 +60,30 @@ describe.skipIf(!HAS_DB)('organization guards (auth hooks)', () => {
       client.release();
     }
     await expect(invite(4)).rejects.toThrow(/suspended/);
+  });
+
+  it('refuses the organization API under a required 2FA policy until the user enrols', async () => {
+    const needsTwoFactor = /Two-factor authentication is required/;
+    await tenant({ organizationId: orgId, userId: null }).setTwoFactorEnforcement('required');
+    await expect(auth.api.listMembers({ headers })).rejects.toThrow(needsTwoFactor);
+
+    // With another (here: no) active organization, naming this one must not get around it.
+    await auth.api.setActiveOrganization({ headers, body: { organizationId: null } });
+    await expect(
+      auth.api.listMembers({ headers, query: { organizationId: orgId } }),
+    ).rejects.toThrow(needsTwoFactor);
+    await expect(
+      auth.api.getFullOrganization({ headers, query: { organizationSlug: `guards-${suffix}` } }),
+    ).rejects.toThrow(needsTwoFactor);
+    const { rows } = await pool.query('select id from invitation where organization_id = $1', [
+      orgId,
+    ]);
+    await expect(
+      auth.api.cancelInvitation({ headers, body: { invitationId: rows[0].id } }),
+    ).rejects.toThrow(needsTwoFactor);
+
+    // Still open: the user's own organization list, and switching back to the organization.
+    await expect(auth.api.listOrganizations({ headers })).resolves.toHaveLength(1);
+    await auth.api.setActiveOrganization({ headers, body: { organizationId: orgId } });
   });
 });

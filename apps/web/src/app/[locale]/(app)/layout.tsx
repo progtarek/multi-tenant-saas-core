@@ -41,8 +41,8 @@ export default async function AppLayout({
     );
   }
   // Policy `required` (org override, else deployment default): enrol in TOTP before anything else.
-  // A layout is not re-rendered on client-side navigation, so a tab that was already open
-  // when the policy changed keeps its pages until the next full load (actions are blocked).
+  // A layout is not re-rendered on client-side navigation, so every page under it except
+  // Security (where a user enrols) starts with the same check and refreshes into this screen.
   if (twoFactorPending(session.user, settings?.twoFactorEnforcement)) {
     const ts = await getTranslations('settings');
     return (

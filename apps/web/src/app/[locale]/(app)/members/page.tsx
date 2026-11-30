@@ -1,13 +1,15 @@
-import { auth, getActiveOrganizationId, hasPermission } from '@core/auth';
+import { auth, getActiveOrganizationId, hasPermission, twoFactorBlocked } from '@core/auth';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { MembersManager } from '@/components/members-manager';
+import { RefreshRoute } from '@/components/refresh-route';
 
 export default async function MembersPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('members');
   const h = await headers();
+  if (await twoFactorBlocked(h)) return <RefreshRoute />;
   const orgId = await getActiveOrganizationId(h);
   if (!orgId) {
     return <p className="text-muted-foreground text-sm">{t('noOrg')}</p>;

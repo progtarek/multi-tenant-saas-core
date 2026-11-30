@@ -3,10 +3,11 @@ import { db, firstOrganizationIdForUser, seatsUsed, tenant } from '@core/db';
 import { sendInvitationEmail, sendVerificationEmail } from '@core/email';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { admin, organization, twoFactor } from 'better-auth/plugins';
 import { adminAccess, adminRoles } from './admin-permissions';
 import { ac, roles } from './permissions';
+import { twoFactorPending } from './policy';
 
 const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 
@@ -30,6 +31,31 @@ async function assertSeatAvailable(organizationId: string): Promise<void> {
     });
   }
 }
+
+// The 2FA policy is enforced here too: under `required`, a user who has not enrolled in
+// TOTP gets nothing from the organization API, whether called over HTTP or as `auth.api.*`.
+async function assertTwoFactor(
+  user: { twoFactorEnabled?: boolean | null },
+  organizationId: string | null,
+): Promise<void> {
+  const settings = organizationId
+    ? await tenant({ organizationId, userId: null }).getSettings()
+    : null;
+  if (twoFactorPending(user, settings?.twoFactorEnforcement)) {
+    throw new APIError('FORBIDDEN', { message: 'Two-factor authentication is required' });
+  }
+}
+
+// Still open before enrolment: the user's own organization list, switching organization
+// (the way to a `required` org's enrolment screen) and answering their own invitations.
+const TWO_FACTOR_EXEMPT = new Set([
+  '/organization/list',
+  '/organization/set-active',
+  '/organization/get-invitation',
+  '/organization/accept-invitation',
+  '/organization/reject-invitation',
+  '/organization/list-user-invitations',
+]);
 
 /**
  * Better Auth server instance (self-hosted, free).
@@ -81,6 +107,31 @@ export const auth = betterAuth({
       },
     },
   },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (!ctx.path?.startsWith('/organization/') || TWO_FACTOR_EXEMPT.has(ctx.path)) return;
+      const session = await getSessionFromCtx<
+        { twoFactorEnabled?: boolean | null },
+        { activeOrganizationId?: string | null }
+      >(ctx);
+      // No session: the endpoint answers that itself (and trusted server calls have none).
+      if (!session || session.user.twoFactorEnabled) return;
+      // Every organization the request can reach: the active one and any it names.
+      // An invitation id names one as well; `beforeCancelInvitation` covers that.
+      const orgIds = new Set([session.session.activeOrganizationId ?? null]);
+      for (const input of [ctx.body, ctx.query]) {
+        if (typeof input?.organizationId === 'string') orgIds.add(input.organizationId);
+        if (typeof input?.organizationSlug === 'string') {
+          const org = await ctx.context.adapter.findOne<{ id: string }>({
+            model: 'organization',
+            where: [{ field: 'slug', value: input.organizationSlug }],
+          });
+          if (org) orgIds.add(org.id);
+        }
+      }
+      for (const orgId of orgIds) await assertTwoFactor(session.user, orgId);
+    }),
+  },
   plugins: [
     organization({
       ac,
@@ -97,6 +148,8 @@ export const auth = betterAuth({
         beforeAcceptInvitation: ({ organization }) => assertNotSuspended(organization.id),
         beforeAddMember: ({ organization }) => assertNotSuspended(organization.id),
         beforeUpdateMemberRole: ({ organization }) => assertNotSuspended(organization.id),
+        beforeCancelInvitation: ({ cancelledBy, organization }) =>
+          assertTwoFactor({ twoFactorEnabled: cancelledBy.twoFactorEnabled }, organization.id),
       },
       async sendInvitationEmail(data) {
         try {

@@ -1,9 +1,10 @@
-import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { getActiveOrganizationId, hasPermission, twoFactorBlocked } from '@core/auth';
 import { PLAN_TIERS, PLANS, formatKwd, getPaymentProvider } from '@core/billing';
 import { seatsUsed } from '@core/db';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CancelSubscriptionForm } from '@/components/cancel-subscription-form';
+import { RefreshRoute } from '@/components/refresh-route';
 import { UpgradeForm } from '@/components/upgrade-form';
 import { getOrgPlan } from '@/lib/billing';
 
@@ -18,6 +19,7 @@ export default async function BillingPage({
   setRequestLocale(locale);
   const t = await getTranslations('billing');
   const h = await headers();
+  if (await twoFactorBlocked(h)) return <RefreshRoute />;
   const orgId = await getActiveOrganizationId(h);
   const canManage = await hasPermission(h, { settings: ['manage'] });
   if (!orgId || !canManage) {

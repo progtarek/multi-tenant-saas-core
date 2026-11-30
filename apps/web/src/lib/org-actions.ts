@@ -1,6 +1,6 @@
 'use server';
 
-import { auth, onboardingMode } from '@core/auth';
+import { auth, onboardingMode, twoFactorBlocked } from '@core/auth';
 import { requestOrganization, tenant } from '@core/db';
 import { headers } from 'next/headers';
 
@@ -17,6 +17,7 @@ export async function createOrganizationAction(
   if (!session) {
     return { error: 'Unauthorized' };
   }
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
 
   // Pluggable onboarding: in approval mode we queue a request instead of creating.
   if (onboardingMode() === 'invite-only-approval') {

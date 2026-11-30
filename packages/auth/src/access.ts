@@ -29,12 +29,14 @@ export async function hasPermission(
 
 /**
  * True when the caller must enrol in TOTP before acting: the active org's effective 2FA
- * policy is `required` and they have not. Server actions call this themselves, because
- * the app layout that shows the enrolment screen does not guard them.
+ * policy is `required` and they have not. Server actions and pages call this themselves:
+ * the app layout that shows the enrolment screen guards neither actions nor a page
+ * reached by client-side navigation.
  */
 export async function twoFactorBlocked(headers: Headers): Promise<boolean> {
   const session = await auth.api.getSession({ headers });
   if (!session) return true;
+  if (session.user.twoFactorEnabled) return false;
   const orgId = session.session.activeOrganizationId;
   const settings = orgId
     ? await tenant({ organizationId: orgId, userId: session.user.id }).getSettings()
