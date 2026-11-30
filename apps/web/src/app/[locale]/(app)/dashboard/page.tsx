@@ -1,15 +1,17 @@
-import { auth, getActiveOrganizationId } from '@core/auth';
+import { auth, getActiveOrganizationId, twoFactorBlocked } from '@core/auth';
 import { Link } from '@core/i18n';
 import { Button } from '@core/ui';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CreateOrgForm } from '@/components/create-org-form';
+import { RefreshRoute } from '@/components/refresh-route';
 
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('app');
   const h = await headers();
+  if (await twoFactorBlocked(h)) return <RefreshRoute />;
   const orgs = (await auth.api.listOrganizations({ headers: h })) ?? [];
 
   if (orgs.length === 0) {

@@ -45,17 +45,31 @@ export function mapTransactionStatus(status: string): WebhookEvent['type'] | nul
 }
 
 /**
- * Verify a MyFatoorah webhook: base64(HMAC-SHA256(secret, rawBody)) compared in
- * constant time against the `MyFatoorah-Signature` header. The raw, unparsed body
- * MUST be hashed — re-serializing JSON would change the bytes and break the check.
+ * The string MyFatoorah signs (Webhook V1): not the raw body, but the `Data` fields
+ * sorted alphabetically and joined as `key=value,key2=value2`, with null → ''.
+ * https://docs.myfatoorah.com/docs/webhook-signature
+ * Covers V1 payloads only: V2 nests Data and signs five fixed keys, so it needs its
+ * own branch here before the portal webhook is switched to V2.
+ */
+export function signatureBase(data: Record<string, unknown>): string {
+  return Object.keys(data)
+    .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1))
+    .map((key) => `${key}=${asString(data[key]) ?? ''}`)
+    .join(',');
+}
+
+/**
+ * Verify a MyFatoorah webhook: base64(HMAC-SHA256(secret, signed)) compared in
+ * constant time against the `MyFatoorah-Signature` header. `signed` is
+ * `signatureBase(Data)`.
  */
 export function verifyWebhookSignature(
-  rawBody: string,
+  signed: string,
   signature: string | undefined,
   secret: string,
 ): boolean {
   if (!signature) return false;
-  const expected = createHmac('sha256', secret).update(rawBody, 'utf8').digest('base64');
+  const expected = createHmac('sha256', secret).update(signed, 'utf8').digest('base64');
   const a = Buffer.from(expected);
   const b = Buffer.from(signature);
   return a.length === b.length && timingSafeEqual(a, b);
@@ -74,8 +88,8 @@ function asString(v: unknown): string | undefined {
   return undefined;
 }
 
-/** Parse an already-signature-verified webhook body into the fields we trust. */
-export function parseWebhookBody(rawBody: string): ParsedWebhook | null {
+/** The object holding the webhook fields: `Data`, or the root for a flat payload. */
+export function webhookData(rawBody: string): Record<string, unknown> | null {
   let payload: unknown;
   try {
     payload = JSON.parse(rawBody);
@@ -84,10 +98,13 @@ export function parseWebhookBody(rawBody: string): ParsedWebhook | null {
   }
   if (!payload || typeof payload !== 'object') return null;
   const root = payload as Record<string, unknown>;
-  const data = (root.Data && typeof root.Data === 'object' ? root.Data : root) as Record<
-    string,
-    unknown
-  >;
+  return (root.Data && typeof root.Data === 'object' ? root.Data : root) as Record<string, unknown>;
+}
+
+/** Parse an already-signature-verified webhook body into the fields we trust. */
+export function parseWebhookBody(rawBody: string): ParsedWebhook | null {
+  const data = webhookData(rawBody);
+  if (!data) return null;
   const invoiceId = asString(data.InvoiceId) ?? asString(data.PaymentId);
   const status = asString(data.TransactionStatus) ?? asString(data.InvoiceStatus);
   if (!invoiceId || !status) return null;
@@ -155,7 +172,10 @@ export class MyFatoorahProvider implements PaymentProvider {
     body: string;
   }): Promise<WebhookEvent | null> {
     const signature = req.headers['myfatoorah-signature'] ?? req.headers['x-myfatoorah-signature'];
-    if (!verifyWebhookSignature(req.body, signature, this.config.webhookSecret)) return null;
+    const data = webhookData(req.body);
+    if (!data || !verifyWebhookSignature(signatureBase(data), signature, this.config.webhookSecret)) {
+      return null;
+    }
     const parsed = parseWebhookBody(req.body);
     if (!parsed) return null;
     const type = mapTransactionStatus(parsed.status);

@@ -10,17 +10,22 @@
   },
   "scripts": {
     "seed:admin": "tsx scripts/seed-admin.ts",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@core/billing": "workspace:*",
     "@core/db": "workspace:*",
     "@core/email": "workspace:*",
     "better-auth": "^1.2.0"
   },
   "devDependencies": {
     "@core/config": "workspace:*",
+    "@types/node": "^22",
     "@types/react": "^19.2.15",
+    "dotenv": "^16.4.7",
     "tsx": "^4.19.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.7"
   }
 }

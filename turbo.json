@@ -27,7 +27,9 @@
     },
     "lint": {},
     "typecheck": {},
-    "test": {},
+    "test": {
+      "env": ["CI", "DATABASE_URL"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

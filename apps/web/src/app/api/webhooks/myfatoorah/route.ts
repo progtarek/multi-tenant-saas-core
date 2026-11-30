@@ -23,7 +23,10 @@ export async function POST(req: Request) {
   const dal = tenant({ organizationId: event.organizationId, userId: null });
   const invoiceId = event.providerSubscriptionId ?? 'unknown';
 
-  if (event.type === 'subscription.active' && event.tier) {
+  if (event.type === 'subscription.active') {
+    // Paid but no recognizable tier: nothing safe to apply, and it must not fall
+    // through to the failure branch below (that would mark a paying org past_due).
+    if (!event.tier) return NextResponse.json({ ok: true, ignored: true });
     const tier = event.tier;
     const result = await dal.applyBillingEvent({
       eventId: `${invoiceId}:active`,
@@ -32,6 +35,8 @@ export async function POST(req: Request) {
       tier,
       provider: provider.name,
       providerSubscriptionId: event.providerSubscriptionId ?? null,
+      // Plans are monthly and invoices one-off: each payment buys 30 days.
+      currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     });
     if (result.applied) {
       try {

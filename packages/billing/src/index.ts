@@ -5,6 +5,7 @@ export {
   canAddMember,
   entitledTier,
   planForTier,
+  resolveSubscription,
   type Plan,
   type PlanTier,
 } from './plans';
@@ -20,6 +21,7 @@ export {
   mapTransactionStatus,
   myFatoorahConfigFromEnv,
   parseWebhookBody,
+  signatureBase,
   verifyWebhookSignature,
   type MyFatoorahConfig,
   type ParsedWebhook,

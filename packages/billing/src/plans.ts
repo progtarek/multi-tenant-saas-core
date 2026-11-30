@@ -23,12 +23,26 @@ export function planForTier(tier: string): Plan {
 
 /**
  * The tier an org is actually *entitled* to, given its subscription status.
- * A canceled subscription loses paid entitlements (falls back to free); `past_due`
- * keeps them during the grace window. This is the metering tie-in to billing state.
+ * A canceled or expired subscription loses paid entitlements (falls back to free);
+ * `past_due` keeps them during the grace window. This is the metering tie-in to billing state.
  */
 export function entitledTier(tier: string, status: string): PlanTier {
-  if (status === 'canceled') return 'free';
+  if (status === 'canceled' || status === 'expired') return 'free';
   return planForTier(tier).tier;
+}
+
+/**
+ * Resolve a subscription row (none = free) to what the org has right now. Invoices are
+ * one-off, so a paid period that has ended reads as `expired` until the org pays again.
+ */
+export function resolveSubscription(
+  sub: { tier: string; status: string; currentPeriodEnd: Date | null } | null | undefined,
+  now = new Date(),
+): { tier: PlanTier; status: string; entitled: PlanTier } {
+  const tier = planForTier(sub?.tier ?? 'free').tier;
+  const expired = Boolean(sub?.currentPeriodEnd && sub.currentPeriodEnd < now);
+  const status = expired ? 'expired' : (sub?.status ?? 'active');
+  return { tier, status, entitled: entitledTier(tier, status) };
 }
 
 /**

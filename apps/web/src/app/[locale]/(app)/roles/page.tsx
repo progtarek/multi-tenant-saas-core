@@ -1,6 +1,13 @@
-import { auth, getActiveOrganizationId, hasPermission, statement } from '@core/auth';
+import {
+  auth,
+  getActiveOrganizationId,
+  hasPermission,
+  statement,
+  twoFactorBlocked,
+} from '@core/auth';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { RefreshRoute } from '@/components/refresh-route';
 import { RolesManager } from '@/components/roles-manager';
 
 export default async function RolesPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -8,6 +15,7 @@ export default async function RolesPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const t = await getTranslations('roles');
   const h = await headers();
+  if (await twoFactorBlocked(h)) return <RefreshRoute />;
   const orgId = await getActiveOrganizationId(h);
   const canRead = await hasPermission(h, { ac: ['read'] });
   if (!orgId || !canRead) {

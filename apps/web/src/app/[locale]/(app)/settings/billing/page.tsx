@@ -1,10 +1,12 @@
-import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { getActiveOrganizationId, hasPermission, twoFactorBlocked } from '@core/auth';
 import { PLAN_TIERS, PLANS, formatKwd, getPaymentProvider } from '@core/billing';
+import { seatsUsed } from '@core/db';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CancelSubscriptionForm } from '@/components/cancel-subscription-form';
+import { RefreshRoute } from '@/components/refresh-route';
 import { UpgradeForm } from '@/components/upgrade-form';
-import { getOrgPlan, seatUsage } from '@/lib/billing';
+import { getOrgPlan } from '@/lib/billing';
 
 export default async function BillingPage({
   params,
@@ -17,6 +19,7 @@ export default async function BillingPage({
   setRequestLocale(locale);
   const t = await getTranslations('billing');
   const h = await headers();
+  if (await twoFactorBlocked(h)) return <RefreshRoute />;
   const orgId = await getActiveOrganizationId(h);
   const canManage = await hasPermission(h, { settings: ['manage'] });
   if (!orgId || !canManage) {
@@ -24,8 +27,8 @@ export default async function BillingPage({
     return <p className="text-muted-foreground text-sm">{tf('forbidden')}</p>;
   }
 
-  const { tier, plan, status } = await getOrgPlan(orgId, null);
-  const used = await seatUsage(h, orgId);
+  const { tier, plan, status, entitled } = await getOrgPlan(orgId, null);
+  const used = await seatsUsed(orgId);
   const lang = locale === 'ar' ? 'ar' : 'en';
   const cap = plan.memberCap === null ? t('unlimited') : String(plan.memberCap);
   const billingLive = getPaymentProvider().name !== 'stub';
@@ -82,7 +85,8 @@ export default async function BillingPage({
         <div className="grid gap-3 sm:grid-cols-3">
           {PLAN_TIERS.map((tk) => {
             const p = PLANS[tk];
-            const isCurrent = tk === tier;
+            // Entitled, not nominal: a canceled or expired plan can be bought again.
+            const isCurrent = tk === entitled;
             return (
               <div
                 key={tk}

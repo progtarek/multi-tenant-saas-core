@@ -1,9 +1,8 @@
 'use server';
 
-import { auth, hasPermission } from '@core/auth';
+import { auth, hasPermission, twoFactorBlocked } from '@core/auth';
 import { tenant } from '@core/db';
 import { headers } from 'next/headers';
-import { assertSeatAvailable } from '@/lib/billing';
 
 type Result = { ok?: boolean; error?: string };
 
@@ -27,9 +26,9 @@ async function audit(orgId: string, userId: string | null, action: string, resou
 export async function inviteMemberAction(email: string, role: string): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   try {
-    // Tier-limit seam: block once the org reaches its plan's seat cap.
-    await assertSeatAvailable(h, orgId, session.user.id);
+    // The plan's seat cap and suspension are enforced in the auth hooks (@core/auth).
     await auth.api.createInvitation({ headers: h, body: { email, role: role as 'member' } });
     await audit(orgId, session.user.id, 'member.invited', 'invitation', { email, role });
     return { ok: true };
@@ -41,6 +40,7 @@ export async function inviteMemberAction(email: string, role: string): Promise<R
 export async function updateMemberRoleAction(memberId: string, role: string): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   try {
     await auth.api.updateMemberRole({ headers: h, body: { memberId, role: role as 'member' } });
     await audit(orgId, session.user.id, 'member.role_updated', 'member', { memberId, role });
@@ -53,6 +53,7 @@ export async function updateMemberRoleAction(memberId: string, role: string): Pr
 export async function removeMemberAction(memberId: string): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   try {
     await auth.api.removeMember({ headers: h, body: { memberIdOrEmail: memberId } });
     await audit(orgId, session.user.id, 'member.removed', 'member', { memberId });
@@ -65,6 +66,7 @@ export async function removeMemberAction(memberId: string): Promise<Result> {
 export async function cancelInvitationAction(invitationId: string): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   try {
     await auth.api.cancelInvitation({ headers: h, body: { invitationId } });
     await audit(orgId, session.user.id, 'invitation.cancelled', 'invitation', { invitationId });
@@ -79,6 +81,7 @@ export async function cancelInvitationAction(invitationId: string): Promise<Resu
 export async function createRoleAction(roleName: string, permissions: Record<string, string[]>): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   try {
     await auth.api.createOrgRole({ headers: h, body: { role: roleName, permission: permissions } });
     await audit(orgId, session.user.id, 'role.created', 'role', { roleName, permissions });
@@ -91,6 +94,7 @@ export async function createRoleAction(roleName: string, permissions: Record<str
 export async function deleteRoleAction(roleName: string): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   try {
     await auth.api.deleteOrgRole({ headers: h, body: { roleName } });
     await audit(orgId, session.user.id, 'role.deleted', 'role', { roleName });
@@ -107,6 +111,7 @@ export async function setTwoFactorEnforcementAction(
 ): Promise<Result> {
   const { h, session, orgId } = await context();
   if (!session || !orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   if (!(await hasPermission(h, { settings: ['manage'] }))) return { error: 'Forbidden' };
   try {
     await tenant({ organizationId: orgId, userId: session.user.id }).setTwoFactorEnforcement(value);

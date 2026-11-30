@@ -22,7 +22,18 @@
     "signUpSubtitle": "Start using the platform",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "twoFactorTitle": "Two-factor verification",
+    "twoFactorSubtitle": "Enter the 6-digit code from your authenticator app.",
+    "backupCodeSubtitle": "Enter one of your backup codes.",
+    "twoFactorCode": "6-digit code",
+    "backupCode": "Backup code",
+    "useBackupCode": "Use a backup code",
+    "useAuthenticatorCode": "Use an authenticator code",
+    "verify": "Verify",
+    "backToSignIn": "Back to sign in",
+    "invalidCode": "That code is not valid. Try again.",
+    "invalidPassword": "Incorrect password."
   },
   "app": {
     "dashboardTitle": "Dashboard",
@@ -75,7 +86,20 @@
     "off": "Off",
     "optional": "Optional",
     "required": "Required",
-    "forbidden": "You don't have permission to manage settings."
+    "forbidden": "You don't have permission to manage settings.",
+    "totpTitle": "Two-factor authentication",
+    "totpOffDesc": "Add a code from an authenticator app to your sign-in. Enter your password to start.",
+    "totpOnDesc": "Two-factor authentication is on. Enter your password to turn it off.",
+    "totpEnable": "Set up two-factor authentication",
+    "totpDisable": "Turn off two-factor authentication",
+    "totpSecretDesc": "Add this key to your authenticator app, or open it on this device.",
+    "totpOpenApp": "Open in authenticator app",
+    "copy": "Copy",
+    "copied": "Copied",
+    "backupCodesDesc": "Save these backup codes somewhere safe. Each one works once if you lose your device, and they will not be shown again.",
+    "totpConfirmDesc": "To finish, enter the 6-digit code your app shows.",
+    "twoFactorRequiredTitle": "Two-factor authentication required",
+    "twoFactorRequiredBody": "Two-factor authentication is required to continue. Set it up below."
   },
   "blog": {
     "title": "Blog",
@@ -139,6 +163,7 @@
     "status": {
       "active": "Active",
       "canceled": "Canceled",
+      "expired": "Expired",
       "past_due": "Past due"
     }
   },

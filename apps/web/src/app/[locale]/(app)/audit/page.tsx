@@ -1,13 +1,15 @@
-import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { getActiveOrganizationId, hasPermission, twoFactorBlocked } from '@core/auth';
 import { tenant } from '@core/db';
 import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { RefreshRoute } from '@/components/refresh-route';
 
 export default async function AuditPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('app');
   const h = await headers();
+  if (await twoFactorBlocked(h)) return <RefreshRoute />;
 
   // Fine-grained, server-side permission check against the ACTIVE org.
   const orgId = await getActiveOrganizationId(h);

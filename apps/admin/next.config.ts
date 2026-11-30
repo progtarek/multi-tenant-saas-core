@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: { root: monorepoRoot },
-  transpilePackages: ['@core/ui', '@core/config', '@core/auth', '@core/db', '@core/email'],
+  transpilePackages: ['@core/ui', '@core/config', '@core/auth', '@core/billing', '@core/db', '@core/email'],
 };
 
 export default nextConfig;

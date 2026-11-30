@@ -1,6 +1,6 @@
 'use server';
 
-import { getActiveOrganizationId, hasPermission } from '@core/auth';
+import { getActiveOrganizationId, hasPermission, twoFactorBlocked } from '@core/auth';
 import { getPaymentProvider, type PlanTier } from '@core/billing';
 import { tenant } from '@core/db';
 import { headers } from 'next/headers';
@@ -24,6 +24,7 @@ export async function startCheckoutAction(
   const h = await headers();
   const orgId = await getActiveOrganizationId(h);
   if (!orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   if (!(await hasPermission(h, { settings: ['manage'] }))) return { error: 'Forbidden' };
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
@@ -50,6 +51,7 @@ export async function cancelSubscriptionAction(
   const h = await headers();
   const orgId = await getActiveOrganizationId(h);
   if (!orgId) return { error: 'No active organization' };
+  if (await twoFactorBlocked(h)) return { error: 'Two-factor authentication is required' };
   if (!(await hasPermission(h, { settings: ['manage'] }))) return { error: 'Forbidden' };
 
   const dal = tenant({ organizationId: orgId, userId: null });
