@@ -15,12 +15,13 @@ jobs:
     env:
       # Runtime role (NOBYPASSRLS): the DB tests exercise RLS with it, and the build
       # needs a database because the blog pages are prerendered from it.
-      DATABASE_URL: postgresql://app_user:app_user@localhost:5432/core
+      DATABASE_URL: postgresql://app_user@localhost:5432/core
     services:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: postgres
+          # The container lives only for this job and is reachable only from the runner.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: core
         ports:
           - 5432:5432
@@ -56,9 +57,9 @@ jobs:
       # connects as app_user.
       - name: Prepare database (migrations + RLS app role)
         env:
-          DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/core
+          DIRECT_DATABASE_URL: postgresql://postgres@localhost:5432/core
         run: |
-          psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE app_user WITH LOGIN PASSWORD 'app_user'"
+          psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE app_user WITH LOGIN"
           pnpm --filter @core/db db:migrate
           psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/scripts/setup-app-role.sql
 
